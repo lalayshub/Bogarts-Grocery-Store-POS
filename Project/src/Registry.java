@@ -1,7 +1,17 @@
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.Timer;
+
 public class Registry extends javax.swing.JFrame {
 
     public Registry() {
@@ -10,7 +20,6 @@ public class Registry extends javax.swing.JFrame {
         lblError.setVisible(false);
         setLocationRelativeTo(null);
         pack();
-        
 
     }
 
@@ -99,6 +108,11 @@ public class Registry extends javax.swing.JFrame {
         txtFieldPass.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtFieldPassActionPerformed(evt);
+            }
+        });
+        txtFieldPass.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                txtFieldPassKeyTyped(evt);
             }
         });
 
@@ -226,26 +240,47 @@ public class Registry extends javax.swing.JFrame {
     private void btnLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogInActionPerformed
 
         String idBox = txtFieldCashier.getText();
-        String passBox = new String (txtFieldPass.getText());
+        String passBox = new String(txtFieldPass.getText());
         String cashierId = "Cashier01";
         String cashierPassword = "12765349";
         String adminId = "Admin";
         String adminPassword = "14378690";
-        if(idBox.equals(cashierId) && passBox.equals(cashierPassword)){
-        Timer timer = new Timer(1000, e -> {
-        LocalDateTime currentDateTime = LocalDateTime.now();
+        if (idBox.equals(cashierId) && passBox.equals(cashierPassword)) {
+            JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
+            JLabel date = new JLabel("", SwingConstants.CENTER);
+            JLabel time = new JLabel("", SwingConstants.CENTER);
 
-        Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-        Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        });
-        timer.start();
-        JOptionPane.showMessageDialog(this, "Today is ");
-           new ProductCartFrame().setVisible(true);
+            JPanel panel = new JPanel(new GridLayout(3, 2));
+            panel.add(lblToday);
+            panel.add(time);
+            panel.add(date);
+            
+            lblToday.setFont(new Font ("Segoe", Font.PLAIN, 16));
+            time.setFont(new Font ("Segoe", Font.PLAIN, 14));
+            date.setFont(new Font ("Segoe", Font.PLAIN, 14));
+            
+            time.setForeground(Color.BLUE);
+            
+
+            Timer timer = new Timer(1000, new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    LocalDateTime currentDateTime = LocalDateTime.now();
+
+                    time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
+                    date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+                }
+
+            });
+            timer.start();
+            JOptionPane.showMessageDialog(this, panel);
+            timer.stop();
+
+//           new ProductCartFrame().setVisible(true);
             this.dispose();
-}else if(idBox.equals(adminId) && passBox.equals(adminPassword)){
-    //all ui
+        } else if (idBox.equals(adminId) && passBox.equals(adminPassword)) {
+            //all ui
 
-        }else{
+        } else {
             lblError.setVisible(true);
         }
     }//GEN-LAST:event_btnLogInActionPerformed
@@ -255,15 +290,18 @@ public class Registry extends javax.swing.JFrame {
     }//GEN-LAST:event_txtFieldCashierKeyTyped
 
     private void btnLogInKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnLogInKeyPressed
-        
+
     }//GEN-LAST:event_btnLogInKeyPressed
+
+    private void txtFieldPassKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtFieldPassKeyTyped
+        lblError.setVisible(false);
+    }//GEN-LAST:event_txtFieldPassKeyTyped
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        
-        
+
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
