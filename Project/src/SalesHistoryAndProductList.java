@@ -2,28 +2,126 @@
 import java.awt.Color;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.Timer;
-
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import logic.SalesHistoryAndProductListLogic;
 
 public class SalesHistoryAndProductList extends javax.swing.JFrame {
-    
+
+    private final SalesHistoryAndProductListLogic screenLogic = new SalesHistoryAndProductListLogic();
+    private JLabel[] productRowLabels;
+    private JButton[] restockButtons;
+
     public SalesHistoryAndProductList() {
         initComponents();
         setSize(900, 500);
         setLocationRelativeTo(null);
         pack();
         Timer timer = new Timer(1000, e -> {
-        LocalDateTime currentDateTime = LocalDateTime.now();
+            LocalDateTime currentDateTime = LocalDateTime.now();
 
-        Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-        Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+            Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
+            Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
         });
         timer.start();
-        
-        fromDate.setText("mm/dd/yyyy"); 
-        
 
+        fromDate.setText("mm/dd/yyyy");
+        toDate.setText("mm/dd/yyyy");
+        initScreenLogic();
+    }
 
+    private void initScreenLogic() {
+        productRowLabels = new JLabel[]{
+            jLabel8, jLabel9, jLabel10, jLabel11, jLabel12, jLabel13, jLabel14
+        };
+        restockButtons = new JButton[]{
+            jButton1, jButton2, jButton3, jButton4, jButton5, jButton6, jButton7
+        };
+
+        Time.setForeground(new Color(102, 102, 102));
+        jLabel7.setText("Item ID  |  Name  |  Stock");
+        jLabel16.setText("RESTOCK");
+        jLabel6.setText(screenLogic.getDefaultSampleSaleRow());
+        jLabel15.setText(screenLogic.getFormattedTotalSales());
+
+        for (JButton btn : restockButtons) {
+            btn.setText("ADD STOCK");
+        }
+
+        for (int i = 0; i < restockButtons.length; i++) {
+            final int rowIndex = i;
+            restockButtons[i].addActionListener(e -> handleRestockClick(rowIndex));
+        }
+
+        jTextField1.setText("");
+        jTextField1.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                refreshProductRows();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                refreshProductRows();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                refreshProductRows();
+            }
+        });
+
+        screenLogic.mockSimulateSale("ITM01", 1, 145.25);
+        jLabel15.setText(screenLogic.getFormattedTotalSales());
+
+        refreshProductRows();
+    }
+
+    private void refreshProductRows() {
+        int count = screenLogic.searchProducts(jTextField1.getText()).size();
+        for (int i = 0; i < productRowLabels.length; i++) {
+            if (i < count) {
+                productRowLabels[i].setText(screenLogic.getProductRowText(i));
+                productRowLabels[i].setVisible(true);
+                restockButtons[i].setVisible(true);
+            } else {
+                productRowLabels[i].setText("");
+                productRowLabels[i].setVisible(false);
+                restockButtons[i].setVisible(false);
+            }
+        }
+    }
+
+    private void handleRestockClick(int rowIndex) {
+        var selected = screenLogic.getProductAt(rowIndex);
+        if (selected == null) {
+            return;
+        }
+
+        String input = JOptionPane.showInputDialog(
+            this,
+            "Add stock for " + selected.name + " (" + selected.id + "):",
+            "ADD STOCK",
+            JOptionPane.PLAIN_MESSAGE
+        );
+        if (input == null) {
+            return;
+        }
+
+        try {
+            int qty = Integer.parseInt(input.trim());
+            if (!screenLogic.addStockAt(rowIndex, qty)) {
+                JOptionPane.showMessageDialog(this, "Maglagay ng bilang na mas mataas sa 0.");
+                return;
+            }
+            refreshProductRows();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid number.");
+        }
     }
 
     /**
