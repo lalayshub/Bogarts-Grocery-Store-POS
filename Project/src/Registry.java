@@ -38,8 +38,6 @@ public class Registry extends javax.swing.JFrame {
         lblLogin = new javax.swing.JLabel();
         txtFieldPass = new javax.swing.JPasswordField();
         lblError = new javax.swing.JLabel();
-        Time = new javax.swing.JLabel();
-        Date = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -120,24 +118,11 @@ public class Registry extends javax.swing.JFrame {
         lblError.setForeground(new java.awt.Color(255, 51, 51));
         lblError.setText("*Incorrect password or username.");
 
-        Time.setBackground(new java.awt.Color(95, 167, 208));
-        Time.setForeground(new java.awt.Color(95, 167, 208));
-        Time.setText("jLabel1");
-
-        Date.setForeground(new java.awt.Color(102, 102, 102));
-        Date.setText("jLabel1");
-
         javax.swing.GroupLayout pnlBorderLayout = new javax.swing.GroupLayout(pnlBorder);
         pnlBorder.setLayout(pnlBorderLayout);
         pnlBorderLayout.setHorizontalGroup(
             pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(pnlColoredRec, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(pnlBorderLayout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Date))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBorderLayout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -171,17 +156,11 @@ public class Registry extends javax.swing.JFrame {
                 .addComponent(lblError)
                 .addGap(63, 63, 63)
                 .addComponent(btnLogIn)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 85, Short.MAX_VALUE)
-                .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
-                .addComponent(Date)
-                .addGap(23, 23, 23))
+                .addContainerGap(148, Short.MAX_VALUE))
         );
 
         txtFieldCashier.getAccessibleContext().setAccessibleName("");
         lblError.getAccessibleContext().setAccessibleDescription("");
-        Time.getAccessibleContext().setAccessibleName("Time");
-        Time.getAccessibleContext().setAccessibleDescription("");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -335,8 +314,6 @@ public class Registry extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel Date;
-    private javax.swing.JLabel Time;
     private javax.swing.JButton btnLogIn;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
