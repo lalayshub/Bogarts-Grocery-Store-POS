@@ -1,0 +1,7 @@
+ITM01|Fresh Milk|145.25
+ITM02|Coffee|37.00
+ITM03|Sugar|55.00
+ITM04|Biscuits|74.50
+ITM05|Shampoo|145.00
+ITM06|Soap|30.00
+ITM07|Laundry Detergent|210.35
