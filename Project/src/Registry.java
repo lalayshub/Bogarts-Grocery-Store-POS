@@ -16,7 +16,6 @@ public class Registry extends javax.swing.JFrame {
 
     public Registry() {
         initComponents();
-        setSize(900, 500);
         lblError.setVisible(false);
         setLocationRelativeTo(null);
         pack();
