@@ -69,6 +69,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
         }
     }
     
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -252,6 +253,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
 
         lblTotalSales.setBackground(new java.awt.Color(204, 204, 204));
         lblTotalSales.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblTotalSales.setText("Total Sales: ");
         lblTotalSales.setOpaque(true);
 
         jButton1.setBackground(new java.awt.Color(95, 167, 208));
