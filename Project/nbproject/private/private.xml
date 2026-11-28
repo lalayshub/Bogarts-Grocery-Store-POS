@@ -5,6 +5,11 @@
         <group>
             <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/Registry.java</file>
             <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/SalesHistoryAndProductList.java</file>
+            <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/Logic/SaleRecord.java</file>
+            <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/Product/ProductsCatalog.java</file>
+            <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/Logic/ProductListLogic.java</file>
+            <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/SalesInvoiceDialog.java</file>
+            <file>file:/C:/Users/Client/Videos/github/Bogarts-Grocery-Store-POS/Project/src/RestockItemDialog.java</file>
         </group>
     </open-files>
 </project-private>

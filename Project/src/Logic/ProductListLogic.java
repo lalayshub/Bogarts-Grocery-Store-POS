@@ -4,12 +4,12 @@ import Product.ProductsCatalog;
 
 import java.util.List;
 
-public class SalesHistoryAndProductListLogic {
+public class ProductListLogic {
 
     private final ProductsCatalog catalog = ProductsCatalog.getInstance();
     private List<ProductsCatalog.Item> currentResults;
 
-    public SalesHistoryAndProductListLogic() {
+    public ProductListLogic() {
         this.currentResults = catalog.getItems();
     }
 
@@ -41,6 +41,6 @@ public class SalesHistoryAndProductListLogic {
     public int getResultCount() {
         return (currentResults == null) ? 0 : currentResults.size();
     }
-
+    
     
 }
