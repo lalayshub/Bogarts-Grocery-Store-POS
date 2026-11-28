@@ -96,33 +96,43 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         }
     }
 
+    
+
     private void handleRestockClick(int rowIndex) {
-        var selected = screenLogic.getProductAt(rowIndex);
-        if (selected == null) {
-            return;
-        }
-
-        String input = JOptionPane.showInputDialog(
-            this,
-            "Add stock for " + selected.name + " (" + selected.id + "):",
-            "ADD STOCK",
-            JOptionPane.PLAIN_MESSAGE
-        );
-        if (input == null) {
-            return;
-        }
-
-        try {
-            int qty = Integer.parseInt(input.trim());
-            if (!screenLogic.addStockAt(rowIndex, qty)) {
-                JOptionPane.showMessageDialog(this, "Maglagay ng bilang na mas mataas sa 0.");
-                return;
-            }
-            refreshProductRows();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Invalid number.");
-        }
+    var selected = screenLogic.getProductAt(rowIndex);
+    if (selected == null) {
+        return;
     }
+
+    int currentStock = selected.stock; // o selected.getStock()
+
+    RestockItemDialog dialog = new RestockItemDialog(
+        this,
+        true,
+        selected.id,
+        selected.name,
+        currentStock
+    );
+    dialog.setVisible(true);
+
+    if (!dialog.isSaved()) {
+        return;
+    }
+
+    int qty = dialog.getAddedQuantity();
+    if (!screenLogic.addStockAt(rowIndex, qty)) {
+        JOptionPane.showMessageDialog(this, "Maglagay ng bilang na mas mataas sa 0.");
+        return;
+    }
+
+    JOptionPane.showMessageDialog(
+        this,
+        "Successfully saved! New Stock: " + dialog.getNewStock(),
+        "Success",
+        JOptionPane.INFORMATION_MESSAGE
+    );
+    refreshProductRows();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
