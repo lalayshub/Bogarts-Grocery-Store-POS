@@ -232,13 +232,12 @@ public class Registry extends javax.swing.JFrame {
             panel.add(lblToday);
             panel.add(time);
             panel.add(date);
-            
-            lblToday.setFont(new Font ("Segoe", Font.PLAIN, 16));
-            time.setFont(new Font ("Segoe", Font.PLAIN, 14));
-            date.setFont(new Font ("Segoe", Font.PLAIN, 14));
-            
+
+            lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
+            time.setFont(new Font("Segoe", Font.PLAIN, 14));
+            date.setFont(new Font("Segoe", Font.PLAIN, 14));
+
             time.setForeground(Color.BLUE);
-            
 
             Timer timer = new Timer(1000, new ActionListener() {
                 public void actionPerformed(ActionEvent e) {
@@ -252,11 +251,12 @@ public class Registry extends javax.swing.JFrame {
             timer.start();
             JOptionPane.showMessageDialog(this, panel);
             timer.stop();
-
-//           new ProductCartFrame().setVisible(true);
+            //checkout frame & receipt frame
             this.dispose();
         } else if (idBox.equals(adminId) && passBox.equals(adminPassword)) {
             //all ui
+            new SalesHistoryAndProductList().setVisible(true);//sample
+            this.dispose();
 
         } else {
             lblError.setVisible(true);
