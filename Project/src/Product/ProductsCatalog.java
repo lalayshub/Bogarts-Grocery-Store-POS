@@ -37,7 +37,7 @@ public class ProductsCatalog {
         }
 
         public String formatRow() {
-            return id + "  |  " + name + "  |  " + stock;
+            return id + "     |       " + name + "        |  " + stock;
         }
     }
 

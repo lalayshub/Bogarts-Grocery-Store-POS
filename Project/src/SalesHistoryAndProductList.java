@@ -1,4 +1,5 @@
 
+import Logic.FileHandler;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,24 +10,26 @@ import javax.swing.JOptionPane;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import logic.SalesHistoryAndProductListLogic;
+import logic.ProductListLogic;
+import Logic.SaleRecord;
+import java.util.ArrayList;
+import java.time.format.DateTimeParseException;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import javax.swing.BoxLayout;
 
 public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
-    private final SalesHistoryAndProductListLogic screenLogic = new SalesHistoryAndProductListLogic();
+    private final ProductListLogic screenLogic = new ProductListLogic();
     private JLabel[] productRowLabels;
     private JButton[] restockButtons;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import javax.swing.JOptionPane;
-import javax.swing.Timer;
-
-public class SalesHistoryAndProductList extends javax.swing.JFrame{
- 
-    
+    ArrayList<JLabel> salesPreviewLabel = new ArrayList<>();//para sa successful transaction, automatic na ga-add sa salesHistory
 
     public SalesHistoryAndProductList() {
         initComponents();
+        salesPreviewPanel.setLayout(new BoxLayout(salesPreviewPanel, BoxLayout.Y_AXIS));
+        jPanel1.setFocusable(true);
         pack();
         setLocationRelativeTo(null);
 
@@ -37,12 +40,70 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
             Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
         });
         timer.start();
-
-        fromDate.setText("mm/dd/yyyy");
-        toDate.setText("mm/dd/yyyy");
         initScreenLogic();
+        fromDate.setText("MM/dd/yyyy");
+        fromDate.setForeground(Color.GRAY);
+        toDate.setText("MM/dd/yyyy");
+        toDate.setForeground(Color.GRAY);
+    }
+    DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+    private void updateTotalSales() {//displays the sales based on the date&time input, but while there is no input it will the display the sales overtime
+
+        BigDecimal totalSales = BigDecimal.ZERO;
+        try {
+            LocalDate start = null;
+            LocalDate end = null;
+
+            if (!fromDate.getText().equalsIgnoreCase("MM/dd/yyyy") && !fromDate.getText().isEmpty()) {
+                start = LocalDate.parse(fromDate.getText(), dateFormat);
+            }
+
+            if (!toDate.getText().equalsIgnoreCase("MM/dd/yyyy") && !toDate.getText().isEmpty()) {
+                end = LocalDate.parse(toDate.getText(), dateFormat);
+            }
+            for (SaleRecord sale : sales) {
+                if ((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))) {
+                    totalSales = totalSales.add(sale.totalAmountDue);
+                }
+            }
+            lblTotalSales.setText("Total Sales: Php " + totalSales);
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this, "Invalid date format!");
+        }
+
     }
 
+    private void addSalesPreview(SaleRecord sale) {
+        JLabel preview = new JLabel(sale.formatRow());
+
+        preview.setBackground(new Color(204, 204, 204));
+        preview.setForeground(Color.BLACK);
+        preview.setOpaque(true);
+
+        preview.setPreferredSize(new Dimension(395, 43));
+
+        preview.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+
+        salesPreviewLabel.add(preview);//stores the jlabel nga naka display sa saleshistory
+        salesPreviewPanel.add(preview);//holds the jlabel containing the salespreview
+
+        salesPreviewPanel.revalidate();//for layout update
+        salesPreviewPanel.repaint();//refresh the display
+
+    }
+    ArrayList<SaleRecord> sales = new ArrayList<>();// daya do ga buyot it transaction records
+
+    public void recordSuccessfulSale(String transactionNo, String cashierId, LocalDate date, BigDecimal totalAmountDue, String receipt) {
+        SaleRecord record = new SaleRecord(transactionNo, cashierId, date, totalAmountDue, receipt);
+        FileHandler fileHandler = new FileHandler();
+        sales.add(record);
+        fileHandler.saveSale(record);
+
+        addSalesPreview(record);
+        updateTotalSales();
+    }
+    
     private void initScreenLogic() {
         productRowLabels = new JLabel[]{
             jLabel8, jLabel9, jLabel10, jLabel11, jLabel12, jLabel13, jLabel14
@@ -51,11 +112,9 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
             jButton1, jButton2, jButton3, jButton4, jButton5, jButton6, jButton7
         };
 
-        Time.setForeground(new Color(102, 102, 102));
-        jLabel7.setText("Item ID  |  Name  |  Stock");
+        Date.setForeground(new Color(102, 102, 102));
+        jLabel7.setText(" Item ID         |                 Name                 |         Stock");
         jLabel16.setText("RESTOCK");
-        jLabel6.setText(screenLogic.getDefaultSampleSaleRow());
-        jLabel15.setText(screenLogic.getFormattedTotalSales());
 
         for (JButton btn : restockButtons) {
             btn.setText("ADD STOCK");
@@ -83,10 +142,6 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
                 refreshProductRows();
             }
         });
-
-        screenLogic.mockSimulateSale("ITM01", 1, 145.25);
-        jLabel15.setText(screenLogic.getFormattedTotalSales());
-
         refreshProductRows();
     }
 
@@ -111,69 +166,34 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
             return;
         }
 
-        String input = JOptionPane.showInputDialog(
-            this,
-            "Add stock for " + selected.name + " (" + selected.id + "):",
-            "ADD STOCK",
-            JOptionPane.PLAIN_MESSAGE
+        int currentStock = selected.stock; // o selected.getStock()
+
+        RestockItemDialog dialog = new RestockItemDialog(
+                this,
+                true,
+                selected.id,
+                selected.name,
+                currentStock
         );
-        if (input == null) {
+        dialog.setVisible(true);
+
+        if (!dialog.isSaved()) {
             return;
         }
 
-        try {
-            int qty = Integer.parseInt(input.trim());
-            if (!screenLogic.addStockAt(rowIndex, qty)) {
-                JOptionPane.showMessageDialog(this, "Maglagay ng bilang na mas mataas sa 0.");
-                return;
-            }
-            refreshProductRows();
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Invalid number.");
+        int qty = dialog.getAddedQuantity();
+        if (!screenLogic.addStockAt(rowIndex, qty)) {
+            return;
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Successfully saved! New Stock: " + dialog.getNewStock(),
+                "Success",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+        refreshProductRows();
     }
-    static class SaleRecord{
-        String transactionNo;
-        String cashier;
-        LocalDate date;
-        BigDecimal total;
-        String receipt;
-        
-        SaleRecord(String transactionNo,String cashier, LocalDate date, BigDecimal total, String receipt){
-            this.transactionNo = transactionNo;
-            this.cashier = cashier;
-            this.date =date;
-            this.total = total;
-            this.receipt = receipt;
-        }
-    }
-        ArrayList<SaleRecord> sales = new ArrayList<>();
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM/dd/yyyy");
-    
-    private void updateTotalSales(){
-        
-        BigDecimal totalSales = BigDecimal.ZERO;
-        try{
-            LocalDate start = null;
-            LocalDate end = null;
-            
-            if(!fromDate.getText().equalsIgnoreCase("mm/dd/yyyy")&& !fromDate.getText().isEmpty()){
-            start = LocalDate.parse(fromDate.getText(), dateFormat);
-        }
-           
-            if(!toDate.getText().equalsIgnoreCase("mm/dd/yyyy")&& !toDate.getText().isEmpty()){
-            start = LocalDate.parse(toDate.getText(), dateFormat);
-        }
-            for(SaleRecord sale : sales){
-                if((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))){
-                    totalSales = totalSales.add(sale.total);
-                }
-            }
-           lblTotalSales.setText("Total Sales: Php " + totalSales);
-        }catch (DateTimeParseException e){
-            JOptionPane.showMessageDialog(this, "Invalid date format!");
-        }
-    }
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -190,13 +210,10 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
         jLabel2 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        Time = new javax.swing.JLabel();
-        Date = new javax.swing.JLabel();
         fromDate = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         toDate = new javax.swing.JTextField();
-        jLabel6 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
@@ -215,6 +232,13 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
         jButton5 = new javax.swing.JButton();
         jButton6 = new javax.swing.JButton();
         jButton7 = new javax.swing.JButton();
+        jButton8 = new javax.swing.JButton();
+        Time = new javax.swing.JLabel();
+        Date = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        salesPreviewPanel = new javax.swing.JPanel();
+        jLabel6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -252,7 +276,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
                 .addComponent(jLabel2)
                 .addGap(166, 166, 166)
                 .addComponent(lblShop)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 181, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel1)
                 .addGap(118, 118, 118))
         );
@@ -268,23 +292,13 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
                 .addGap(40, 40, 40))
         );
 
-        Time.setBackground(new java.awt.Color(95, 167, 208));
-        Time.setForeground(new java.awt.Color(95, 167, 208));
-        Time.setText("jLabel1");
-
-        Date.setForeground(new java.awt.Color(102, 102, 102));
-        Date.setText("jLabel1");
-
         fromDate.setBackground(new java.awt.Color(204, 204, 204));
-        fromDate.setForeground(new java.awt.Color(153, 153, 153));
-        fromDate.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fromDateActionPerformed(evt);
+        fromDate.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                fromDateFocusGained(evt);
             }
-        });
-        fromDate.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                fromDateKeyPressed(evt);
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                fromDateFocusLost(evt);
             }
         });
 
@@ -295,17 +309,14 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
         jLabel5.setText("To:");
 
         toDate.setBackground(new java.awt.Color(204, 204, 204));
-        toDate.setForeground(new java.awt.Color(153, 153, 153));
-        toDate.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                toDateActionPerformed(evt);
+        toDate.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                toDateFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                toDateFocusLost(evt);
             }
         });
-
-        jLabel6.setBackground(new java.awt.Color(204, 204, 204));
-        jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel6.setText("jLabel6");
-        jLabel6.setOpaque(true);
 
         jTextField1.setBackground(new java.awt.Color(204, 204, 204));
         jTextField1.setText("jTextField1");
@@ -357,6 +368,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
 
         lblTotalSales.setBackground(new java.awt.Color(204, 204, 204));
         lblTotalSales.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblTotalSales.setText("Total Sales: ");
         lblTotalSales.setOpaque(true);
 
         jButton1.setBackground(new java.awt.Color(95, 167, 208));
@@ -386,50 +398,97 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
         jButton6.setBackground(new java.awt.Color(95, 167, 208));
         jButton6.setForeground(new java.awt.Color(255, 255, 255));
         jButton6.setText("jButton6");
+        jButton6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton6ActionPerformed(evt);
+            }
+        });
 
         jButton7.setBackground(new java.awt.Color(95, 167, 208));
         jButton7.setForeground(new java.awt.Color(255, 255, 255));
         jButton7.setText("jButton7");
 
+        jButton8.setBackground(new java.awt.Color(95, 167, 208));
+        jButton8.setForeground(new java.awt.Color(255, 255, 255));
+        jButton8.setText("OK");
+        jButton8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton8ActionPerformed(evt);
+            }
+        });
+
+        Time.setForeground(new java.awt.Color(95, 167, 208));
+        Time.setText("jLabel6");
+        Time.setOpaque(true);
+
+        Date.setForeground(new java.awt.Color(102, 102, 102));
+        Date.setText("jLabel6");
+
+        jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
+        salesPreviewPanel.setBackground(new java.awt.Color(204, 204, 204));
+        salesPreviewPanel.setPreferredSize(new java.awt.Dimension(395, 351));
+
+        javax.swing.GroupLayout salesPreviewPanelLayout = new javax.swing.GroupLayout(salesPreviewPanel);
+        salesPreviewPanel.setLayout(salesPreviewPanelLayout);
+        salesPreviewPanelLayout.setHorizontalGroup(
+            salesPreviewPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 395, Short.MAX_VALUE)
+        );
+        salesPreviewPanelLayout.setVerticalGroup(
+            salesPreviewPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 351, Short.MAX_VALUE)
+        );
+
+        jScrollPane2.setViewportView(salesPreviewPanel);
+
+        jScrollPane1.setViewportView(jScrollPane2);
+
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(102, 102, 102));
+        jLabel6.setText("Transactions will appear as they are added.");
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlColoredRec, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlColoredRec, javax.swing.GroupLayout.DEFAULT_SIZE, 926, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 390, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
+                        .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(217, 217, 217)
+                        .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(50, 50, 50)
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(fromDate, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(toDate, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton8, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(25, 25, 25)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel4)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(fromDate, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jLabel5)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(toDate, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(167, 167, 167))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                                .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel6)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 52, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 305, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, 305, Short.MAX_VALUE)
+                            .addComponent(jLabel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel12, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel13, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -437,8 +496,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
                             .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addComponent(jButton7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jButton6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                     .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 429, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(23, 23, 23))
             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -456,88 +515,121 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
                     .addComponent(jLabel4)
                     .addComponent(jLabel5)
                     .addComponent(toDate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton8))
+                .addGap(3, 3, 3)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 353, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(18, 18, 18)
+                                .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(0, 6, Short.MAX_VALUE)
+                                .addComponent(jLabel6)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(Time)
+                                .addGap(2, 2, 2)
+                                .addComponent(Date)
+                                .addContainerGap(18, Short.MAX_VALUE))))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel16, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(99, 99, 99)))
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(6, 6, 6)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jButton2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(6, 6, 6)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, 0)
-                        .addComponent(Date))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE)
-                            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel11, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(6, 6, 6)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                                        .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(6, 6, 6)))
+                                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jButton7, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel13, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE)
-                            .addComponent(jButton7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addGap(0, 43, Short.MAX_VALUE)))
-                .addContainerGap())
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton6, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap())))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 934, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, 540, 540, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 540, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void fromDateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fromDateActionPerformed
-
-    }//GEN-LAST:event_fromDateActionPerformed
-
-    private void toDateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_toDateActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_toDateActionPerformed
-
-    private void fromDateKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_fromDateKeyPressed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_fromDateKeyPressed
-
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
+        // TODO add your handling code here:
+        updateTotalSales();
+    }//GEN-LAST:event_jButton8ActionPerformed
+
+    private void fromDateFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_fromDateFocusLost
+        // TODO add your handling code here:
+        if (fromDate.getText().trim().isEmpty()) {
+            fromDate.setText("MM/dd/yyyy");
+            fromDate.setForeground(Color.GRAY);
+        }
+    }//GEN-LAST:event_fromDateFocusLost
+
+    private void fromDateFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_fromDateFocusGained
+        // TODO add your handling code here:
+        if (fromDate.getText().equals("MM/dd/yyyy")) {
+            fromDate.setText("");
+            fromDate.setForeground(Color.BLACK);
+        }
+    }//GEN-LAST:event_fromDateFocusGained
+
+    private void toDateFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_toDateFocusGained
+        // TODO add your handling code here:
+        if (toDate.getText().equals("MM/dd/yyyy")) {
+            toDate.setText("");
+            toDate.setForeground(Color.BLACK);
+        }
+    }//GEN-LAST:event_toDateFocusGained
+
+    private void toDateFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_toDateFocusLost
+        // TODO add your handling code here:
+        if (toDate.getText().trim().isEmpty()) {
+            toDate.setText("MM/dd/yyyy");
+            toDate.setForeground(Color.GRAY);
+        }
+    }//GEN-LAST:event_toDateFocusLost
+
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton6ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -585,6 +677,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
     private javax.swing.JButton jButton5;
     private javax.swing.JButton jButton6;
     private javax.swing.JButton jButton7;
+    private javax.swing.JButton jButton8;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -601,10 +694,13 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame{
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblShop;
     private javax.swing.JLabel lblTotalSales;
     private javax.swing.JPanel pnlColoredRec;
+    private javax.swing.JPanel salesPreviewPanel;
     private javax.swing.JTextField toDate;
     // End of variables declaration//GEN-END:variables
 }
