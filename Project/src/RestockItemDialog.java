@@ -1,24 +1,153 @@
 
-public class RestockItemDialog extends javax.swing.JFrame {
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
+public class RestockItemDialog extends javax.swing.JDialog {
 
-  public RestockItemDialog(java.awt.Frame parent, boolean modal) {
-    
-    initComponents();
+    private int currentStock;
+    private int newStock;
+    private int addedQuantity;
+    private boolean saved;
 
-    java.awt.Dimension fixedSize = new java.awt.Dimension(400, 420);
-    setResizable(false);
-    setMinimumSize(fixedSize);
-    setPreferredSize(fixedSize);
-    setMaximumSize(fixedSize);
-    setSize(fixedSize);
-    setLocationRelativeTo(parent);
-}
+    public RestockItemDialog(java.awt.Frame parent, boolean modal) {
+        super(parent, modal);
+        initComponents();
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setupListeners();
+        lockDialogSize();
+        setLocationRelativeTo(parent);
+    }
+
+    public RestockItemDialog(java.awt.Frame parent, boolean modal, String itemId, String itemName, int currentStock) {
+        this(parent, modal);
+        setItemData(itemId, itemName, currentStock);
+    }
+
     /**
      * Creates new form RestockItemDialog
      */
     public RestockItemDialog() {
-        initComponents();
+        this(null, true, "ITM01", "FRESH MILK", 99);
+    }
+
+    public void setItemData(String itemId, String itemName, int currentStock) {
+        this.currentStock = currentStock;
+        this.newStock = currentStock;
+        this.addedQuantity = 0;
+        this.saved = false;
+
+        String idText = itemId != null ? itemId : "";
+        String nameText = itemName != null ? itemName.toUpperCase() : "";
+
+        jLabel1.setText("RESTOCK ITEM - " + idText + " " + nameText);
+        jLabel2.setText("Current Stock: " + this.currentStock);
+        jLabel5.setText("New Stock: " + this.newStock);
+        jTextField1.setText("");
+    }
+
+    private void lockDialogSize() {
+        java.awt.Dimension fixedSize = new java.awt.Dimension(400, 420);
+        setResizable(false);
+        setMinimumSize(fixedSize);
+        setPreferredSize(fixedSize);
+        setMaximumSize(fixedSize);
+        setSize(fixedSize);
+    }
+
+    private void setupListeners() {
+        jTextField1.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                refreshNewStockLabel();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                refreshNewStockLabel();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                refreshNewStockLabel();
+            }
+        });
+
+        jButton1.addActionListener(evt -> handleSave());
+    }
+
+    private void refreshNewStockLabel() {
+        String text = jTextField1.getText().trim();
+        if (text.isEmpty()) {
+            newStock = currentStock;
+            jLabel5.setText("New Stock: " + newStock);
+            return;
+        }
+
+        try {
+            int addQty = Integer.parseInt(text);
+            if (addQty < 0) {
+                jLabel5.setText("New Stock: Invalid");
+                return;
+            }
+            newStock = currentStock + addQty;
+            jLabel5.setText("New Stock: " + newStock);
+        } catch (NumberFormatException ex) {
+            jLabel5.setText("New Stock: Invalid");
+        }
+    }
+
+    private void handleSave() {
+        String text = jTextField1.getText().trim();
+        if (text.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Please enter a quantity to add.",
+                "Missing Quantity",
+                JOptionPane.WARNING_MESSAGE
+            );
+            jTextField1.requestFocus();
+            return;
+        }
+
+        try {
+            int addQty = Integer.parseInt(text);
+            if (addQty <= 0) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please Enter Number Above 0",
+                    "Invalid Quantity",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                jTextField1.requestFocus();
+                return;
+            }
+
+            this.addedQuantity = addQty;
+            this.newStock = currentStock + addQty;
+            this.saved = true;
+            dispose();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Invalid number.",
+                "Invalid Input",
+                JOptionPane.ERROR_MESSAGE
+            );
+            jTextField1.requestFocus();
+        }
+    }
+
+    public boolean isSaved() {
+        return saved;
+    }
+
+    public int getAddedQuantity() {
+        return addedQuantity;
+    }
+
+    public int getNewStock() {
+        return newStock;
     }
 
     /**
@@ -51,7 +180,7 @@ public class RestockItemDialog extends javax.swing.JFrame {
 
         jLabel3.setText("jLabel3");
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
         jPanel1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
