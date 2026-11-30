@@ -254,8 +254,35 @@ public class Registry extends javax.swing.JFrame {
             //checkout frame & receipt frame
             this.dispose();
         } else if (idBox.equals(adminId) && passBox.equals(adminPassword)) {
-            //all ui
-            new SalesHistoryAndProductList().setVisible(true);//sample
+            JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
+            JLabel date = new JLabel("", SwingConstants.CENTER);
+            JLabel time = new JLabel("", SwingConstants.CENTER);
+
+            JPanel panel = new JPanel(new GridLayout(3, 2));
+            panel.add(lblToday);
+            panel.add(time);
+            panel.add(date);
+
+            lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
+            time.setFont(new Font("Segoe", Font.PLAIN, 14));
+            date.setFont(new Font("Segoe", Font.PLAIN, 14));
+
+            time.setForeground(Color.BLUE);
+
+            Timer timer = new Timer(1000, new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    LocalDateTime currentDateTime = LocalDateTime.now();
+
+                    time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
+                    date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+                }
+
+            });
+            timer.start();
+            JOptionPane.showMessageDialog(this, panel);
+            timer.stop();
+            //
+            new SalesHistoryAndProductList().setVisible(true);
             this.dispose();
 
         } else {
