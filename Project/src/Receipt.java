@@ -3,6 +3,8 @@ import java.awt.Color;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.Timer;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -19,17 +21,39 @@ public class Receipt extends javax.swing.JFrame {
      */
     public Receipt() {
         initComponents();
+    
+        productModel = new DefaultTableModel(
+        new String[]{"Product Name", "Price", "Quantity", "Total"}, 0
+);
+
+        productTable = new javax.swing.JTable(productModel);
+
+        productModel.addRow(new Object[]{"Fresh Milk", 145.25, 1, 145.25});
+        productModel.addRow(new Object[]{"Bread", 50.00, 2, 100.00});
+        
+        jButton1.addActionListener(e -> confirmPayment());
         pack();
         setLocationRelativeTo(null);
-        Timer timer = new Timer(1000, e -> {
-            LocalDateTime currentDateTime = LocalDateTime.now();
-            
-            Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-            Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        });
-        timer.start();
-        
-        amountTextField.setText("0");
+        DateTimeFormatter dateFormat =
+        DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+DateTimeFormatter timeFormat =
+        DateTimeFormatter.ofPattern("hh:mm a");
+
+Timer timer = new Timer(1000, e -> {
+    LocalDateTime currentDateTime = LocalDateTime.now();
+
+    Time.setText(currentDateTime.format(timeFormat));
+    Date.setText(currentDateTime.format(dateFormat));
+});
+
+    LocalDateTime currentDateTime = LocalDateTime.now();
+    Time.setText(currentDateTime.format(timeFormat));
+    Date.setText(currentDateTime.format(dateFormat));
+
+    timer.start();
+    showBlankReceipt();
+           amountTextField.setText("0");
         amountTextField.setForeground(Color.GRAY);
     }
 
@@ -41,7 +65,7 @@ public class Receipt extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
+     
         jPanel1 = new javax.swing.JPanel();
         pnlColoredRec = new javax.swing.JPanel();
         lblShop = new javax.swing.JLabel();
@@ -112,13 +136,15 @@ public class Receipt extends javax.swing.JFrame {
 
         jScrollPane1.setBorder(null);
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+      jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         receipt.setEditable(false);
+        receipt.setLineWrap(true);
+        receipt.setWrapStyleWord(true);
         receipt.setBackground(new java.awt.Color(204, 204, 204));
         receipt.setColumns(20);
-        receipt.setRows(5);
-        receipt.setText(" \n\tBogart's Grocery Store\n              OWNED&OPERATED BY: GROUP 8\n\t   SALES INVOICE\n=====================================\nMachine#:\t\tTran#:\nCashier ID:\t\t\nDate:\t\tTime:\n=====================================\nDESCRIPTION                QTY                  AMOUNT\n\n=====================================\nSubtotal:\nDiscount:\nTOTAL AMOUNT DUE:\nTotal Tendered:\nChange:\n=====================================\nVATABLE SALE:\nVAT AMOUNT(12%):\n=====================================\n                  CUSTOMER INFORMATION\nName: _________________________________\nAddress: ______________________________ \nTIN: _____________________________________");
+        receipt.setText("");
+        receipt.setRows(20);
         receipt.setAutoscrolls(false);
         receipt.setCaretColor(new java.awt.Color(204, 204, 204));
         receipt.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -143,16 +169,12 @@ public class Receipt extends javax.swing.JFrame {
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel2.setText("Subtotal:");
-
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel4.setText("Discount:");
-
         jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel5.setText("Total Amount Due:");
-
         jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel6.setText("Amount Received:");
-
         jLabel7.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel7.setText("Change:");
 
@@ -161,6 +183,7 @@ public class Receipt extends javax.swing.JFrame {
         amountTextField.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         amountTextField.setText("0");
         amountTextField.addFocusListener(new java.awt.event.FocusAdapter() {
+           
             public void focusGained(java.awt.event.FocusEvent evt) {
                 amountTextFieldFocusGained(evt);
             }
@@ -319,6 +342,11 @@ public class Receipt extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private DefaultTableModel productModel;
+    private javax.swing.JTable productTable;
+    private javax.swing.JTextField productNameField;
+    private javax.swing.JTextField priceField;
+    private javax.swing.JTextField quantityField;
     private javax.swing.JLabel Date;
     private javax.swing.JLabel Time;
     private javax.swing.JTextField amountTextField;
@@ -336,5 +364,235 @@ public class Receipt extends javax.swing.JFrame {
     private javax.swing.JLabel lblShop;
     private javax.swing.JPanel pnlColoredRec;
     private javax.swing.JTextArea receipt;
+
     // End of variables declaration//GEN-END:variables
+
+    
+private void confirmPayment() {
+    if (!editProducts()) {
+        return;
+    }
+
+    try {
+        double subtotal = 0;
+
+        // Calculate product totals
+        for (int i = 0; i < productModel.getRowCount(); i++) {
+            double price = Double.parseDouble(
+                productModel.getValueAt(i, 1).toString()
+            );
+
+            int quantity = Integer.parseInt(
+                productModel.getValueAt(i, 2).toString()
+            );
+
+            double itemTotal = price * quantity;
+
+            productModel.setValueAt(itemTotal, i, 3);
+            subtotal += itemTotal;
+        }
+
+        // Calculate discount and payment
+        double discount = subtotal * 0.20;
+        double totalAmountDue = subtotal - discount;
+
+        double amountReceived = Double.parseDouble(
+            amountTextField.getText().trim()
+        );
+
+        if (amountReceived < 0) {
+            JOptionPane.showMessageDialog(this,
+                "Amount received cannot be negative.");
+            return;
+        }
+
+        if (amountReceived < totalAmountDue) {
+            JOptionPane.showMessageDialog(this,
+                "Insufficient amount received.");
+            return;
+        }
+
+        double vatableSale = totalAmountDue / 1.12;
+        double vatAmount = totalAmountDue - vatableSale;
+        double change = amountReceived - totalAmountDue;
+
+        // Update payment labels
+        jLabel2.setText("Subtotal: ₱" + String.format("%.2f", subtotal));
+        jLabel4.setText("Discount: ₱" + String.format("%.2f", discount));
+        jLabel5.setText("Total Amount Due: ₱" + String.format("%.2f", totalAmountDue));
+        jLabel7.setText("Change: ₱" + String.format("%.2f", change));
+
+        // Build receipt
+        StringBuilder receiptText = new StringBuilder();
+
+        receiptText.append("                         Bogart's Grocery Store\n");
+        receiptText.append("          OWNED & OPERATED BY: GROUP 8\n");
+        receiptText.append("                             SALES INVOICE\n");
+        receiptText.append("=====================================\n");
+        receiptText.append("Machine#: 01                                 Tran#: 000000001\n");
+        receiptText.append("Cashier ID: GRPF43267\n");
+        LocalDateTime now = LocalDateTime.now();
+
+        DateTimeFormatter dateFormat =
+        DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+        DateTimeFormatter timeFormat =
+        DateTimeFormatter.ofPattern("hh:mm a");
+
+        receiptText.append("Date: " + now.format(dateFormat) + "\n");
+        receiptText.append("Time: " + now.format(timeFormat) + "\n");
+        receiptText.append("=====================================\n");
+        receiptText.append("DESCRIPTION                QTY                    AMOUNT\n\n");
+
+        for (int i = 0; i < productModel.getRowCount(); i++) {
+            String name = productModel.getValueAt(i, 0).toString();
+            String quantity = productModel.getValueAt(i, 2).toString();
+            double itemTotal = Double.parseDouble(
+                productModel.getValueAt(i, 3).toString()
+            );
+        receiptText.append(
+            String.format("%-17s %-9s ₱%.2f\n",
+                name, quantity, itemTotal)
+);
+}
+
+    receiptText.append("=====================================\n");
+    receiptText.append(String.format("Subtotal:             ₱%.2f\n", subtotal));
+    receiptText.append(String.format("Discount:             ₱%.2f\n", discount));
+    receiptText.append(String.format("TOTAL AMOUNT DUE:     ₱%.2f\n", totalAmountDue));
+    receiptText.append(String.format("Total Tendered:       ₱%.2f\n", amountReceived));
+    receiptText.append(String.format("Change:               ₱%.2f\n", change));
+    receiptText.append("=====================================\n");
+    receiptText.append(String.format("VATABLE SALE:         ₱%.2f\n", vatableSale));
+    receiptText.append(String.format("VAT AMOUNT (12%%):     ₱%.2f\n", vatAmount));
+    receiptText.append("=====================================\n");
+    receiptText.append("                   CUSTOMER INFORMATION\n");
+    receiptText.append("Name: ______________________________\n");
+    receiptText.append("Address: ___________________________\n");
+    receiptText.append("TIN: _______________________________");
+
+    receipt.setText(receiptText.toString());
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(this,
+            "Please enter valid prices, quantities, and payment.");
+    }
+}
+
+    private boolean editProducts() {
+
+        javax.swing.JPanel panel = new javax.swing.JPanel(
+            new java.awt.BorderLayout()
+        );
+
+        javax.swing.JScrollPane scroll =
+            new javax.swing.JScrollPane(productTable);
+
+        javax.swing.JButton addButton =
+            new javax.swing.JButton("Add Product");
+
+        javax.swing.JButton removeButton =
+            new javax.swing.JButton("Remove Product");
+
+        javax.swing.JPanel buttons = new javax.swing.JPanel();
+
+        buttons.add(addButton);
+        buttons.add(removeButton);
+
+        panel.add(scroll, java.awt.BorderLayout.CENTER);
+        panel.add(buttons, java.awt.BorderLayout.SOUTH);
+
+        addButton.addActionListener(e -> {
+            try {
+                String name = JOptionPane.showInputDialog(
+                    this, "Enter product name:"
+                );
+
+                if (name == null || name.trim().isEmpty()) {
+                    return;
+                }
+
+                String priceInput = JOptionPane.showInputDialog(
+                    this, "Enter product price:"
+                );
+
+                if (priceInput == null) return;
+
+                String quantityInput = JOptionPane.showInputDialog(
+                    this, "Enter quantity:"
+                );
+
+                if (quantityInput == null) return;
+
+                double price = Double.parseDouble(priceInput);
+                int quantity = Integer.parseInt(quantityInput);
+
+                if (price < 0 || quantity <= 0) {
+                    JOptionPane.showMessageDialog(this,
+                        "Enter a valid price and quantity.");
+                    return;
+                }
+
+                productModel.addRow(
+                    new Object[]{name, price, quantity, price * quantity}
+                );
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this,
+                    "Please enter valid numbers.");
+            }
+        });
+
+        removeButton.addActionListener(e -> {
+            int selected = productTable.getSelectedRow();
+
+            if (selected >= 0) {
+                productModel.removeRow(selected);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                    "Select a product first.");
+            }
+        });
+
+        return JOptionPane.showConfirmDialog(
+            this,
+            panel,
+            "Manage Products",
+            JOptionPane.OK_CANCEL_OPTION
+        ) == JOptionPane.OK_OPTION;
+    }
+private void showBlankReceipt() {
+    StringBuilder receiptText = new StringBuilder();
+
+    receiptText.append("                         Bogart's Grocery Store\n");
+    receiptText.append("          OWNED & OPERATED BY: GROUP 8\n");
+    receiptText.append("                             SALES INVOICE\n");
+    receiptText.append("=====================================\n");
+    receiptText.append("Machine#: 01                                 Tran#: 000000001\n");
+    receiptText.append("Cashier ID: GRPF43267\n");
+    receiptText.append("Date: " + Date.getText() + "\n");
+    receiptText.append("Time: " + Time.getText() + "\n");
+    receiptText.append("=====================================\n");
+    receiptText.append("DESCRIPTION                QTY                    AMOUNT\n\n");
+    receiptText.append("=====================================\n");
+    receiptText.append("Subtotal:             ₱0.00\n");
+    receiptText.append("Discount:             ₱0.00\n");
+    receiptText.append("TOTAL AMOUNT DUE:     ₱0.00\n");
+    receiptText.append("Total Tendered:       ₱0.00\n");
+    receiptText.append("Change:               ₱0.00\n");
+    receiptText.append("=====================================\n");
+    receiptText.append("VATABLE SALE:         ₱0.00\n");
+    receiptText.append("VAT AMOUNT (12%):     ₱0.00\n");
+    receiptText.append("=====================================\n");
+    receiptText.append("                   CUSTOMER INFORMATION\n");
+    receiptText.append("Name: ______________________________\n");
+    receiptText.append("Address: ___________________________\n");
+    receiptText.append("TIN: _______________________________\n");
+    receiptText.append("\n");
+    receiptText.append("       THANK YOU FOR SHOPPING!");
+
+    receipt.setText(receiptText.toString());
+        System.out.println(receipt.getText());
+            receipt.setCaretPosition(receipt.getDocument().getLength());
+                // End of variables declaration//GEN-END:variables
+}
 }
