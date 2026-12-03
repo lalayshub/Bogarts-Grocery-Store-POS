@@ -5,6 +5,11 @@ import java.time.format.DateTimeFormatter;
 import javax.swing.Timer;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -27,9 +32,6 @@ public class Receipt extends javax.swing.JFrame {
 );
 
         productTable = new javax.swing.JTable(productModel);
-
-        productModel.addRow(new Object[]{"Fresh Milk", 145.25, 1, 145.25});
-        productModel.addRow(new Object[]{"Bread", 50.00, 2, 100.00});
         
         jButton1.addActionListener(e -> confirmPayment());
         pack();
@@ -472,6 +474,7 @@ private void confirmPayment() {
     receiptText.append("TIN: _______________________________");
 
     receipt.setText(receiptText.toString());
+    saveReceipt();
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(this,
             "Please enter valid prices, quantities, and payment.");
@@ -590,9 +593,57 @@ private void showBlankReceipt() {
     receiptText.append("\n");
     receiptText.append("       THANK YOU FOR SHOPPING!");
 
-    receipt.setText(receiptText.toString());
-        System.out.println(receipt.getText());
-            receipt.setCaretPosition(receipt.getDocument().getLength());
-                // End of variables declaration//GEN-END:variables
+    receipt.setText(receiptText.toString());           
+        receipt.setText(receiptText.toString());
+    receipt.setCaretPosition(receipt.getDocument().getLength());
 }
+
+        private void saveReceipt() {
+    try {
+        BufferedWriter writer = new BufferedWriter(
+            new FileWriter("Receipt.txt", true)
+        );
+
+        writer.write(receipt.getText());
+        writer.newLine();
+        writer.write("-------------------------------------");
+        writer.newLine();
+        writer.close();
+
+        JOptionPane.showMessageDialog(this,
+            "Receipt successfully saved!");
+
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error saving receipt: " + e.getMessage());
+    }
+        }
+    
+    private void viewSavedReceipts() {
+    try (BufferedReader reader = new BufferedReader(
+            new FileReader("Receipt.txt"))) {
+
+        StringBuilder savedReceipts = new StringBuilder();
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            savedReceipts.append(line).append("\n");
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                savedReceipts.toString(),
+                "Saved Receipts",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this,
+                "No saved receipts found.");
+    }
+    // End of variables declaration//GEN-END:variables
+}    
 }
+       
+    
+
