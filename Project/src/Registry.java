@@ -1,24 +1,41 @@
 
+import Logic.Clock;
+import Logic.FileHandler;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.Timer;
 
 public class Registry extends javax.swing.JFrame {
 
     public Registry() {
         initComponents();
         lblError.setVisible(false);
-        setLocationRelativeTo(null);
-        pack();
+        setLocationRelativeTo(null);//places the window in the center
+        pack();//adjusts the window based on the size of my frame
+
+    }
+    //displays the local date/time
+    private void messageDialog() {
+        JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
+        JLabel date = new JLabel("", SwingConstants.CENTER);
+        JLabel time = new JLabel("", SwingConstants.CENTER);
+
+        JPanel panel = new JPanel(new GridLayout(3, 2));
+        panel.add(lblToday);
+        panel.add(time);
+        panel.add(date);
+
+        lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
+        time.setFont(new Font("Segoe", Font.PLAIN, 14));
+        date.setFont(new Font("Segoe", Font.PLAIN, 14));
+
+        time.setForeground(Color.BLUE);
+        Clock.startClock(time, date);
+        JOptionPane.showMessageDialog(this, panel);
 
     }
 
@@ -75,22 +92,12 @@ public class Registry extends javax.swing.JFrame {
                 btnLogInActionPerformed(evt);
             }
         });
-        btnLogIn.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                btnLogInKeyPressed(evt);
-            }
-        });
 
         lblPass.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblPass.setText("Password:");
 
         txtFieldCashier.setBackground(new java.awt.Color(217, 217, 217));
         txtFieldCashier.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtFieldCashier.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtFieldCashierActionPerformed(evt);
-            }
-        });
         txtFieldCashier.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 txtFieldCashierKeyTyped(evt);
@@ -102,11 +109,6 @@ public class Registry extends javax.swing.JFrame {
 
         txtFieldPass.setBackground(new java.awt.Color(217, 217, 217));
         txtFieldPass.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtFieldPass.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtFieldPassActionPerformed(evt);
-            }
-        });
         txtFieldPass.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 txtFieldPassKeyTyped(evt);
@@ -207,96 +209,33 @@ public class Registry extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtFieldPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFieldPassActionPerformed
-
-    }//GEN-LAST:event_txtFieldPassActionPerformed
-
-    private void txtFieldCashierActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFieldCashierActionPerformed
-
-    }//GEN-LAST:event_txtFieldCashierActionPerformed
-
     private void btnLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogInActionPerformed
 
         String idBox = txtFieldCashier.getText();
-        String passBox = new String(txtFieldPass.getText());
-        String cashierId = "Cashier01";
-        String cashierPassword = "12765349";
-        String adminId = "Admin";
-        String adminPassword = "14378690";
-        if (idBox.equals(cashierId) && passBox.equals(cashierPassword)) {
-            JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
-            JLabel date = new JLabel("", SwingConstants.CENTER);
-            JLabel time = new JLabel("", SwingConstants.CENTER);
+        String passBox = new String(txtFieldPass.getPassword());//converts the typed password into string
 
-            JPanel panel = new JPanel(new GridLayout(3, 2));
-            panel.add(lblToday);
-            panel.add(time);
-            panel.add(date);
-
-            lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
-            time.setFont(new Font("Segoe", Font.PLAIN, 14));
-            date.setFont(new Font("Segoe", Font.PLAIN, 14));
-
-            time.setForeground(Color.BLUE);
-
-            Timer timer = new Timer(1000, new ActionListener() {
-                public void actionPerformed(ActionEvent e) {
-                    LocalDateTime currentDateTime = LocalDateTime.now();
-
-                    time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-                    date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-                }
-
-            });
-            timer.start();
-            JOptionPane.showMessageDialog(this, panel);
-            timer.stop();
-            //checkout frame & receipt frame
-            this.dispose();
-        } else if (idBox.equals(adminId) && passBox.equals(adminPassword)) {
-            JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
-            JLabel date = new JLabel("", SwingConstants.CENTER);
-            JLabel time = new JLabel("", SwingConstants.CENTER);
-
-            JPanel panel = new JPanel(new GridLayout(3, 2));
-            panel.add(lblToday);
-            panel.add(time);
-            panel.add(date);
-
-            lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
-            time.setFont(new Font("Segoe", Font.PLAIN, 14));
-            date.setFont(new Font("Segoe", Font.PLAIN, 14));
-
-            time.setForeground(Color.BLUE);
-
-            Timer timer = new Timer(1000, new ActionListener() {
-                public void actionPerformed(ActionEvent e) {
-                    LocalDateTime currentDateTime = LocalDateTime.now();
-
-                    time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-                    date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-                }
-
-            });
-            timer.start();
-            JOptionPane.showMessageDialog(this, panel);
-            timer.stop();
-            //
-            new SalesHistoryAndProductList().setVisible(true);
-            this.dispose();
-
+        FileHandler file = new FileHandler();
+        
+        //to check whether the credentials match what is entered
+        if (file.checkCredentials(idBox, passBox)) {
+            if (idBox.equalsIgnoreCase("Cashier")) {
+                messageDialog();
+                new ProductCartFrame(false, idBox).setVisible(true);//naka-boolean para if !isAdmin hay di mag-gana kat mga buttons nga para sa admin lang
+                this.dispose();
+            } else if (idBox.equalsIgnoreCase("Admin")) {
+                messageDialog();
+                new ProductCartFrame(true, idBox).setVisible(true);//admin buttons/functions available
+                this.dispose();
+            }
         } else {
-            lblError.setVisible(true);
+            lblError.setVisible(true);//if the credentials entered is wrong
         }
+
     }//GEN-LAST:event_btnLogInActionPerformed
 
     private void txtFieldCashierKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtFieldCashierKeyTyped
-        lblError.setVisible(false);
+        lblError.setVisible(false);//if mag-type again si user hay ma-hide uman kat error msg
     }//GEN-LAST:event_txtFieldCashierKeyTyped
-
-    private void btnLogInKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_btnLogInKeyPressed
-
-    }//GEN-LAST:event_btnLogInKeyPressed
 
     private void txtFieldPassKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtFieldPassKeyTyped
         lblError.setVisible(false);

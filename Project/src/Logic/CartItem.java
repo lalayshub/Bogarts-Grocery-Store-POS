@@ -1,4 +1,4 @@
-package main;
+package Logic;
 
 public class CartItem {
 
