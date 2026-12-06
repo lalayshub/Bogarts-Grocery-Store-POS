@@ -20,15 +20,17 @@ public class Receipt extends javax.swing.JFrame {
     /**
      * Creates new form Receipt
      */
+    private boolean admin;
     private ReceiptData receiptData;
     private SalesHistoryAndProductList salesHistory;
-
-    public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory) {
+    
+    public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory, boolean Admin) {
 
         initComponents();
       
         this.receiptData = receiptData;
         this.salesHistory = salesHistory;
+        this.admin = Admin;
         pack();
         setLocationRelativeTo(null);
         Clock.startClock(Time, Date);
@@ -109,6 +111,7 @@ public class Receipt extends javax.swing.JFrame {
             displayReceipt(receiptData);
             
             boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, BigDecimal.valueOf(receiptData.totalAmountDue),receipt.getText());
+            
             if(!saved){
                 return;
             }
@@ -189,9 +192,7 @@ public class Receipt extends javax.swing.JFrame {
                 .addGap(0, 10, Short.MAX_VALUE))
         );
 
-        jLabel1.setBackground(new java.awt.Color(95, 167, 208));
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("Payment");
         jLabel1.setOpaque(true);
@@ -386,7 +387,7 @@ public class Receipt extends javax.swing.JFrame {
 
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
         // TODO add your handling code here:
-        new ProductCartFrame(false, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
+        new ProductCartFrame(admin, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
         this.dispose();
     }//GEN-LAST:event_jLabel3MouseClicked
 

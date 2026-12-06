@@ -25,6 +25,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
     
     private static SalesHistoryAndProductList salesHistory;
     private String logIn;
+    private boolean admin;
     private final Color BLUE = new Color(105, 175, 215);
     private final Color GRAY = new Color(215, 215, 215);
 
@@ -41,6 +42,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
             salesHistory = new SalesHistoryAndProductList();
         }
         this.logIn = logInId;
+        this.admin = Admin;
         btnSales.setVisible(Admin);
         btnProducts.setVisible(Admin);
         salesHistory.setLogIn(logInId);
@@ -277,7 +279,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
 
         ReceiptData receiptData = new ReceiptData(logIn, "", LocalDate.now(), LocalTime.now(), subtotal, discount, total, 0.00, 0.00, vatable, vatAmount, new ArrayList<CartItem>(cartItems));//collects all the transaction information then passes the results to receipt
         
-        Receipt payment = new Receipt(receiptData, salesHistory);//pasa kat transInfo ag connect do receipt ui sa saleshistory ui
+        Receipt payment = new Receipt(receiptData, salesHistory, admin);//pasa kat transInfo ag connect do receipt ui sa saleshistory ui
         payment.setVisible(true);
 
         this.dispose();
@@ -316,7 +318,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         pnlHeader.setBackground(new java.awt.Color(105, 175, 215));
         pnlHeader.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        lblProductTitle.setFont(new java.awt.Font("Arial", 1, 25)); // NOI18N
+        lblProductTitle.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblProductTitle.setForeground(new java.awt.Color(255, 255, 255));
         lblProductTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblProductTitle.setText("Product List");
@@ -329,7 +331,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblStoreTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         pnlHeader.add(lblStoreTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 10, 220, 40));
 
-        lblCartTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblCartTitle.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblCartTitle.setForeground(new java.awt.Color(255, 255, 255));
         lblCartTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCartTitle.setText("Cart");
@@ -381,7 +383,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         pnlCart.add(totalLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 350, 250, 18));
 
         btnSales.setBackground(new java.awt.Color(105, 175, 215));
-        btnSales.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        btnSales.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         btnSales.setForeground(new java.awt.Color(255, 255, 255));
         btnSales.setText("Sales History");
         btnSales.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -401,7 +403,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         });
 
         btnProducts.setBackground(new java.awt.Color(105, 175, 215));
-        btnProducts.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        btnProducts.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         btnProducts.setForeground(new java.awt.Color(255, 255, 255));
         btnProducts.setText("Products");
         btnProducts.addMouseListener(new java.awt.event.MouseAdapter() {
