@@ -448,4 +448,4 @@ public class Receipt extends javax.swing.JFrame {
     private javax.swing.JTextArea receipt;
 
     // End of variables declaration//GEN-END:variables
-
+}

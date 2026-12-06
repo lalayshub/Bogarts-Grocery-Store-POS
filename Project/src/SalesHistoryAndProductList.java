@@ -66,6 +66,37 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         }
 
         updateTotalSales();
+
+    }
+
+    private void filterSalesPreview() {
+        salesPreviewPanel.removeAll();
+        salesPreviewLabel.clear();
+
+        LocalDate start = null;
+        LocalDate end = null;
+        try {
+            if (!fromDate.getText().equals("MM/dd/yyyy") && !fromDate.getText().isEmpty()) {
+                start = LocalDate.parse(fromDate.getText(), dateFormat);
+            }
+
+            if (!toDate.getText().equals("MM/dd/yyyy") && !toDate.getText().isEmpty()) {
+                end = LocalDate.parse(toDate.getText(), dateFormat);
+            }
+
+            for (SaleRecord sale : sales) {
+                if ((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))) {
+                    addSalesPreview(sale);
+                }
+            }
+
+            salesPreviewPanel.revalidate();
+            salesPreviewPanel.repaint();
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Invalid date format.");
+        }
+
     }
 
     public SalesHistoryAndProductList() {
@@ -91,7 +122,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
         SaleRecord record = new SaleRecord(transactionNo, cashierId, date, totalAmountDue, receipt);//completed transaction details
         FileHandler fileHandler = new FileHandler();
-        
+
         if (fileHandler.saveSale(record)) {
             sales.add(record);
             addSalesPreview(record);
@@ -667,6 +698,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
     private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
         // TODO add your handling code here:
+        filterSalesPreview();
         updateTotalSales();
     }//GEN-LAST:event_jButton8ActionPerformed
 
