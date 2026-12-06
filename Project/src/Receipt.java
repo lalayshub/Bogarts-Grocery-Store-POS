@@ -1,8 +1,11 @@
 
+import Logic.ReceiptData;
+import Logic.CartItem;
+import Logic.Clock;
+import Logic.FileHandler;
 import java.awt.Color;
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
-import javax.swing.Timer;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -17,20 +20,104 @@ public class Receipt extends javax.swing.JFrame {
     /**
      * Creates new form Receipt
      */
-    public Receipt() {
+    private ReceiptData receiptData;
+    private SalesHistoryAndProductList salesHistory;
+
+    public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory) {
+
         initComponents();
+
+        this.receiptData = receiptData;
+        this.salesHistory = salesHistory;
         pack();
         setLocationRelativeTo(null);
-        Timer timer = new Timer(1000, e -> {
-            LocalDateTime currentDateTime = LocalDateTime.now();
-            
-            Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-            Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        });
-        timer.start();
-        
+        Clock.startClock(Time, Date);
+
         amountTextField.setText("0");
         amountTextField.setForeground(Color.GRAY);
+
+        //check whether receiptData from productCArtFrame ui was passed, then display
+        if (receiptData != null) {
+            jLabel2.setText("Subtotal: Php " + String.format("%.2f", receiptData.subtotal));
+            jLabel4.setText("Discount: Php " + String.format("%.2f", receiptData.discount));
+            jLabel5.setText("Total Amount Due: Php " + String.format("%.2f", receiptData.totalAmountDue));
+        }
+        receipt.setText("");
+        receipt.setVisible(false);//hidden until "confirm" button is clicked
+
+    }
+
+    //receipt format along with the transinfo 
+    private void displayReceipt(ReceiptData data) {
+        String receiptText = "\n\tBogart's Grocery Store"
+                + "\n            OWNED&OPERATED BY: GROUP8"
+                + "\n\t     SALES INVOICE"
+                + "\n======================================"
+                + "\nCashier ID: " + data.cashierId
+                + "\t     Tran#: " + data.transNo
+                + "\nDate: " + data.date
+                + "\tTime: " + data.time.format(DateTimeFormatter.ofPattern("hh:mm a"))
+                + "\n======================================"
+                + "\nDESCRIPTION          QTY          AMOUNT";
+        //waittt
+        for (CartItem item : data.items) {
+            receiptText = receiptText
+                    + "\n" + item.getProduct().getName()
+                    + "                  " + item.getQuantity()
+                    + "              Php " + String.format("%.2f", item.getSubtotal());
+        }
+
+        receiptText = receiptText
+                + "\n======================================"
+                + "\nSubtotal: Php " + String.format("%.2f", data.subtotal)
+                + "\nDiscount: Php " + String.format("%.2f", data.discount)
+                + "\nTOTAL AMOUNT DUE: Php " + String.format("%.2f", data.totalAmountDue)
+                + "\nTotal Tendered: Php " + String.format("%.2f", data.rendered)
+                + "\nChange: Php " + String.format("%.2f", data.change)
+                + "\n======================================"
+                + "\nVATABLE SALE: Php " + String.format("%.2f", data.vatAble)
+                + "\nVAT AMOUNT (12%): Php " + String.format("%.2f", data.vatAmount)
+                + "\n======================================"
+                + "\n                 THANK YOU FOR SHOPPING!";
+
+        receipt.setText(receiptText);//complete receipt
+    }
+
+    //main payment method
+    private void confirmPayment() {
+
+        try {
+            double amountReceived = Double.parseDouble(amountTextField.getText().trim());
+
+            if (amountReceived < receiptData.totalAmountDue) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Insufficient amount received.");
+                return;
+            }
+
+            receiptData.transNo = FileHandler.generateTransactionNumber();
+            if (receiptData.transNo == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Unable to generate transaction number.");
+                return;
+            }
+
+            receiptData.rendered = amountReceived;
+            receiptData.change = amountReceived - receiptData.totalAmountDue;
+
+            jLabel7.setText("Change: Php " + String.format("%.2f", receiptData.change));
+
+            displayReceipt(receiptData);
+            
+            boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, BigDecimal.valueOf(receiptData.totalAmountDue),receipt.getText());
+            if(!saved){
+                return;
+            }
+            jButton1.setEnabled(false);
+            amountTextField.setEditable(false);//prevents from editing the amount received
+
+        } catch (NumberFormatException e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please enter a valid amount.");
+        }
     }
 
     /**
@@ -75,6 +162,11 @@ public class Receipt extends javax.swing.JFrame {
         jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(255, 255, 255));
         jLabel3.setText("←");
+        jLabel3.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel3MouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlColoredRecLayout = new javax.swing.GroupLayout(pnlColoredRec);
         pnlColoredRec.setLayout(pnlColoredRecLayout);
@@ -109,6 +201,11 @@ public class Receipt extends javax.swing.JFrame {
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("Confirm");
         jButton1.setPreferredSize(new java.awt.Dimension(99, 32));
+        jButton1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton1MouseClicked(evt);
+            }
+        });
 
         jScrollPane1.setBorder(null);
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -235,7 +332,6 @@ public class Receipt extends javax.swing.JFrame {
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(amountTextField)
                                 .addGap(3, 3, 3)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(40, 40, 40)
                         .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -276,12 +372,24 @@ public class Receipt extends javax.swing.JFrame {
 
     private void amountTextFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_amountTextFieldFocusLost
         // TODO add your handling code here:
-        if(amountTextField.getText().trim().isEmpty()){
+        if (amountTextField.getText().trim().isEmpty()) {
             amountTextField.setText("0");
             amountTextField.setForeground(Color.GRAY);
-            
+
         }
     }//GEN-LAST:event_amountTextFieldFocusLost
+
+    private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
+        // TODO add your handling code here:
+       receipt.setVisible(true);
+        confirmPayment();//process payment
+    }//GEN-LAST:event_jButton1MouseClicked
+
+    private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
+        // TODO add your handling code here:
+        new ProductCartFrame(false, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
+        this.dispose();
+    }//GEN-LAST:event_jLabel3MouseClicked
 
     /**
      * @param args the command line arguments
@@ -313,7 +421,7 @@ public class Receipt extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new Receipt().setVisible(true);
+
             }
         });
     }

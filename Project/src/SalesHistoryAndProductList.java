@@ -1,13 +1,12 @@
 
+import Logic.Clock;
 import Logic.FileHandler;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import logic.ProductListLogic;
@@ -15,16 +14,53 @@ import Logic.SaleRecord;
 import java.util.ArrayList;
 import java.time.format.DateTimeParseException;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.Scanner;
 import javax.swing.BoxLayout;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import java.io.File;
+import javax.swing.BorderFactory;
 
 public class SalesHistoryAndProductList extends javax.swing.JFrame {
-
+    
+    private String logInId;
     private final ProductListLogic screenLogic = new ProductListLogic();
     private JLabel[] productRowLabels;
     private JButton[] restockButtons;
     ArrayList<JLabel> salesPreviewLabel = new ArrayList<>();//para sa successful transaction, automatic na ga-add sa salesHistory
+    ArrayList<SaleRecord> sales = new ArrayList<>();// daya do ga buyot it transaction records
+    public void setLogIn(String logInId){
+        this.logInId = logInId;
+    }
+    private void loadSales() {
+        try {
+            Scanner sc = new Scanner(new File("data/sales_history.txt"));
+
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                String[] data = line.split("\\s*\\|\\s*");
+
+                if (data.length < 4 || data[0].isEmpty()) {
+                    continue;
+                }
+
+                SaleRecord record = new SaleRecord(data[0], data[2], LocalDate.parse(data[1], dateFormat), new BigDecimal(data[3]), "");
+
+                sales.add(record);//add sa arraylist
+                addSalesPreview(record);//display
+            }
+
+            sc.close();
+
+        } catch (Exception e) {
+            System.out.println("No previous sales found.");
+        }
+
+        updateTotalSales();
+    }
 
     public SalesHistoryAndProductList() {
         initComponents();
@@ -33,18 +69,82 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
 
-        Timer timer = new Timer(1000, e -> {
-            LocalDateTime currentDateTime = LocalDateTime.now();
-
-            Time.setText(currentDateTime.format(DateTimeFormatter.ofPattern(" hh:mm a")));
-            Date.setText(currentDateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        });
-        timer.start();
+        Clock.startClock(Time, Date);
         initScreenLogic();
+        //placeholder
         fromDate.setText("MM/dd/yyyy");
         fromDate.setForeground(Color.GRAY);
         toDate.setText("MM/dd/yyyy");
         toDate.setForeground(Color.GRAY);
+        loadSales();//retrieve previous transaction
+
+    }
+    //receive it info halin sa receipt after it successful payment
+    public boolean recordSuccessfulSale(String transactionNo, String cashierId, LocalDate date, BigDecimal totalAmountDue, String receipt) {
+        
+        SaleRecord record = new SaleRecord(transactionNo, cashierId, date, totalAmountDue, receipt);//completed transaction details
+        FileHandler fileHandler = new FileHandler();
+        if(fileHandler.saveSale(record)){
+        sales.add(record);
+        addSalesPreview(record);
+        updateTotalSales();
+        
+        return true;        
+    }else{
+            JOptionPane.showMessageDialog(this, "Error saving transaction.");
+            return false;
+        }
+    }
+    private void viewReceipt(SaleRecord sale) {
+        try {
+            File file = new File("data/" + sale.transactionNo + ".txt");
+            Scanner scanner = new Scanner(file);
+
+            String receiptText = "";
+
+            while (scanner.hasNextLine()) {
+                receiptText += scanner.nextLine() + "\n";
+            }
+
+            scanner.close();
+
+            JTextArea area = new JTextArea(receiptText);
+            area.setEditable(false);
+
+            JOptionPane.showMessageDialog(this, new JScrollPane(area), "Receipt", JOptionPane.PLAIN_MESSAGE);//display full receipt
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Receipt not found!");
+        }
+    }
+
+    private void addSalesPreview(SaleRecord sale) {
+        JLabel preview = new JLabel(sale.formatRow());
+
+        preview.setBackground(new Color(204, 204, 204));
+        preview.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 1));
+        preview.setForeground(Color.BLACK);
+        preview.setOpaque(true);
+
+        preview.setPreferredSize(new Dimension(395, 43));
+        preview.setMinimumSize(new Dimension(395, 43));
+        preview.setMaximumSize(new Dimension(395, 43));
+        preview.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        preview.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+
+        salesPreviewLabel.add(preview);
+        salesPreviewPanel.add(preview);
+
+        salesPreviewPanel.revalidate();//for layout update
+        salesPreviewPanel.repaint();//refresh the display
+        
+        preview.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                viewReceipt(sale);
+            }
+        });
+
     }
     DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
@@ -55,55 +155,28 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
             LocalDate start = null;
             LocalDate end = null;
 
-            if (!fromDate.getText().equalsIgnoreCase("MM/dd/yyyy") && !fromDate.getText().isEmpty()) {
-                start = LocalDate.parse(fromDate.getText(), dateFormat);
+            String fromText = fromDate.getText().trim();
+            String toText = toDate.getText().trim();
+
+            if (!fromText.isEmpty() && !fromText.equals("MM/dd/yyyy")) {
+                start = LocalDate.parse(fromText, dateFormat);//convert the entered text into local date 
             }
 
-            if (!toDate.getText().equalsIgnoreCase("MM/dd/yyyy") && !toDate.getText().isEmpty()) {
-                end = LocalDate.parse(toDate.getText(), dateFormat);
+            if (!toText.isEmpty() && !toText.equals("MM/dd/yyyy")) {
+                end = LocalDate.parse(toText, dateFormat);
             }
             for (SaleRecord sale : sales) {
                 if ((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))) {
                     totalSales = totalSales.add(sale.totalAmountDue);
                 }
             }
-            lblTotalSales.setText("Total Sales: Php " + totalSales);
+            lblTotalSales.setText("Total Sales: Php " + String.format("%,.2f", totalSales));
         } catch (DateTimeParseException e) {
             JOptionPane.showMessageDialog(this, "Invalid date format!");
         }
 
     }
 
-    private void addSalesPreview(SaleRecord sale) {
-        JLabel preview = new JLabel(sale.formatRow());
-
-        preview.setBackground(new Color(204, 204, 204));
-        preview.setForeground(Color.BLACK);
-        preview.setOpaque(true);
-
-        preview.setPreferredSize(new Dimension(395, 43));
-
-        preview.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-
-        salesPreviewLabel.add(preview);//stores the jlabel nga naka display sa saleshistory
-        salesPreviewPanel.add(preview);//holds the jlabel containing the salespreview
-
-        salesPreviewPanel.revalidate();//for layout update
-        salesPreviewPanel.repaint();//refresh the display
-
-    }
-    ArrayList<SaleRecord> sales = new ArrayList<>();// daya do ga buyot it transaction records
-
-    public void recordSuccessfulSale(String transactionNo, String cashierId, LocalDate date, BigDecimal totalAmountDue, String receipt) {
-        SaleRecord record = new SaleRecord(transactionNo, cashierId, date, totalAmountDue, receipt);
-        FileHandler fileHandler = new FileHandler();
-        sales.add(record);
-        fileHandler.saveSale(record);
-
-        addSalesPreview(record);
-        updateTotalSales();
-    }
-    
     private void initScreenLogic() {
         productRowLabels = new JLabel[]{
             jLabel8, jLabel9, jLabel10, jLabel11, jLabel12, jLabel13, jLabel14
@@ -264,6 +337,11 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(255, 255, 255));
         jLabel3.setText("←");
+        jLabel3.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel3MouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlColoredRecLayout = new javax.swing.GroupLayout(pnlColoredRec);
         pnlColoredRec.setLayout(pnlColoredRecLayout);
@@ -321,11 +399,6 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         jTextField1.setBackground(new java.awt.Color(204, 204, 204));
         jTextField1.setText("jTextField1");
         jTextField1.setOpaque(true);
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
-            }
-        });
 
         jLabel7.setBackground(new java.awt.Color(204, 204, 204));
         jLabel7.setText("jLabel7");
@@ -458,8 +531,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
                         .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(217, 217, 217)
-                        .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(192, 192, 192)
+                        .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(50, 50, 50)
                         .addComponent(jLabel4)
@@ -586,10 +659,6 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
-
     private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
         // TODO add your handling code here:
         updateTotalSales();
@@ -630,6 +699,12 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
+        // TODO add your handling code here:
+        new ProductCartFrame(true, logInId).setVisible(true);
+        this.dispose();;
+    }//GEN-LAST:event_jLabel3MouseClicked
 
     /**
      * @param args the command line arguments

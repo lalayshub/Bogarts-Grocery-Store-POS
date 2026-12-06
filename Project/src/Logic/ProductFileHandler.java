@@ -1,5 +1,6 @@
-package main;
+package Logic;
 
+import Logic.Product;
 import java.io.*;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
