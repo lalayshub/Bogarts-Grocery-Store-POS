@@ -211,8 +211,8 @@ public class Registry extends javax.swing.JFrame {
 
     private void btnLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogInActionPerformed
 
-        String idBox = txtFieldCashier.getText();
-        String passBox = new String(txtFieldPass.getPassword());//converts the typed password into string
+        String idBox = txtFieldCashier.getText().trim();
+        String passBox = new String(txtFieldPass.getPassword()).trim();//converts the typed password into string
 
         FileHandler file = new FileHandler();
         
