@@ -43,9 +43,11 @@ public class FileHandler {
     public static String generateTransactionNumber() {
         File file = new File("data/transaction_number.txt");
         int counter = 0;//daya ro ga-serve nga "transaction number"
-        boolean fileExists = file.exists();
+        
         try {
-            if (fileExists) {
+            file.getParentFile().mkdirs();
+            
+            if (file.exists()) {
                 Scanner sc = new Scanner(file);//opens the file
                 counter = sc.nextInt();//daya dayon do ga-read if may sueod(number) do file
                 sc.close();
@@ -65,6 +67,9 @@ public class FileHandler {
     public boolean saveSale(SaleRecord record) {
 
         try {
+            File folder = new File("data");
+            folder.mkdirs();
+            
             FileWriter receiptWriter = new FileWriter("data/" + record.transactionNo + ".txt");//separate receipt text file named after the transno   
 
             receiptWriter.write(record.receipt);//writes the receipt inside it
@@ -77,7 +82,7 @@ public class FileHandler {
             return true;//both are saved successfully
 
         } catch (IOException e) {
-            System.out.println("Error saving transaction.");
+            e.printStackTrace();
             return false;
         }
     }

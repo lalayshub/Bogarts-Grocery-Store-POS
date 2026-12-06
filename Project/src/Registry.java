@@ -218,11 +218,11 @@ public class Registry extends javax.swing.JFrame {
         
         //to check whether the credentials match what is entered
         if (file.checkCredentials(idBox, passBox)) {
-            if (idBox.equalsIgnoreCase("Cashier")) {
+            if (idBox.equals("Cashier")) {
                 messageDialog();
                 new ProductCartFrame(false, idBox).setVisible(true);//naka-boolean para if !isAdmin hay di mag-gana kat mga buttons nga para sa admin lang
                 this.dispose();
-            } else if (idBox.equalsIgnoreCase("Admin")) {
+            } else if (idBox.equals("Admin")) {
                 messageDialog();
                 new ProductCartFrame(true, idBox).setVisible(true);//admin buttons/functions available
                 this.dispose();
