@@ -26,7 +26,7 @@ public class Receipt extends javax.swing.JFrame {
     public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory) {
 
         initComponents();
-
+      
         this.receiptData = receiptData;
         this.salesHistory = salesHistory;
         pack();
@@ -59,7 +59,7 @@ public class Receipt extends javax.swing.JFrame {
                 + "\tTime: " + data.time.format(DateTimeFormatter.ofPattern("hh:mm a"))
                 + "\n======================================"
                 + "\nDESCRIPTION          QTY          AMOUNT";
-        //waittt
+      
         for (CartItem item : data.items) {
             receiptText = receiptText
                     + "\n" + item.getProduct().getName()
@@ -128,7 +128,7 @@ public class Receipt extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
+     
         jPanel1 = new javax.swing.JPanel();
         pnlColoredRec = new javax.swing.JPanel();
         lblShop = new javax.swing.JLabel();
@@ -209,13 +209,15 @@ public class Receipt extends javax.swing.JFrame {
 
         jScrollPane1.setBorder(null);
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+      jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         receipt.setEditable(false);
+        receipt.setLineWrap(true);
+        receipt.setWrapStyleWord(true);
         receipt.setBackground(new java.awt.Color(204, 204, 204));
         receipt.setColumns(20);
-        receipt.setRows(5);
-        receipt.setText(" \n\tBogart's Grocery Store\n              OWNED&OPERATED BY: GROUP 8\n\t   SALES INVOICE\n=====================================\nMachine#:\t\tTran#:\nCashier ID:\t\t\nDate:\t\tTime:\n=====================================\nDESCRIPTION                QTY                  AMOUNT\n\n=====================================\nSubtotal:\nDiscount:\nTOTAL AMOUNT DUE:\nTotal Tendered:\nChange:\n=====================================\nVATABLE SALE:\nVAT AMOUNT(12%):\n=====================================\n                  CUSTOMER INFORMATION\nName: _________________________________\nAddress: ______________________________ \nTIN: _____________________________________");
+        receipt.setText("");
+        receipt.setRows(20);
         receipt.setAutoscrolls(false);
         receipt.setCaretColor(new java.awt.Color(204, 204, 204));
         receipt.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -240,16 +242,12 @@ public class Receipt extends javax.swing.JFrame {
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel2.setText("Subtotal:");
-
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel4.setText("Discount:");
-
         jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel5.setText("Total Amount Due:");
-
         jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel6.setText("Amount Received:");
-
         jLabel7.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         jLabel7.setText("Change:");
 
@@ -258,6 +256,7 @@ public class Receipt extends javax.swing.JFrame {
         amountTextField.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         amountTextField.setText("0");
         amountTextField.addFocusListener(new java.awt.event.FocusAdapter() {
+           
             public void focusGained(java.awt.event.FocusEvent evt) {
                 amountTextFieldFocusGained(evt);
             }
@@ -427,6 +426,8 @@ public class Receipt extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+  
+   
     private javax.swing.JLabel Date;
     private javax.swing.JLabel Time;
     private javax.swing.JTextField amountTextField;
@@ -444,5 +445,6 @@ public class Receipt extends javax.swing.JFrame {
     private javax.swing.JLabel lblShop;
     private javax.swing.JPanel pnlColoredRec;
     private javax.swing.JTextArea receipt;
+
     // End of variables declaration//GEN-END:variables
-}
+
