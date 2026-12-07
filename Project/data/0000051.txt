@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Admin	     Tran#: 0000051
+Date: 2026-12-06	Time: 07:28 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Sugar                  1              Php 55.00
+======================================
+Subtotal: Php 55.00
+Discount: Php 0.00
+TOTAL AMOUNT DUE: Php 55.00
+Total Tendered: Php 55.00
+Change: Php 0.00
+======================================
+VATABLE SALE: Php 49.11
+VAT AMOUNT (12%): Php 5.89
+======================================
+                 THANK YOU FOR SHOPPING!

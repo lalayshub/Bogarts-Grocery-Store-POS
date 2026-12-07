@@ -9,7 +9,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import logic.ProductListLogic;
+import Logic.ProductListLogic;
 import Logic.SaleRecord;
 import java.util.ArrayList;
 import java.time.format.DateTimeParseException;
@@ -17,6 +17,10 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Scanner;
 import javax.swing.BoxLayout;
 import javax.swing.JScrollPane;
@@ -218,6 +222,22 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     }
 
     private void initScreenLogic() {
+        
+        //////////// nag add ako
+         addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                refreshStockView();
+            }
+        });
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                refreshStockView();
+            }
+        });
+    
         productRowLabels = new JLabel[]{
             jLabel8, jLabel9, jLabel10, jLabel11, jLabel12, jLabel13, jLabel14
         };
@@ -273,19 +293,24 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         }
     }
 
-    private void handleRestockClick(int rowIndex) {
-        var selected = screenLogic.getProductAt(rowIndex);
+ //////////// iya nag bag o it code 
+    ///
+   
+   private void handleRestockClick(int rowIndex) {
+        Product.ProductsCatalog.getInstance().syncStockFromFile();
+
+        Product.ProductsCatalog.Item selected = screenLogic.getProductAt(rowIndex);
         if (selected == null) {
             return;
         }
 
-        int currentStock = selected.stock; // o selected.getStock()
+        int currentStock = selected.getStock();
 
         RestockItemDialog dialog = new RestockItemDialog(
                 this,
                 true,
-                selected.id,
-                selected.name,
+                selected.getId(),
+                selected.getName(),
                 currentStock
         );
         dialog.setVisible(true);
@@ -295,7 +320,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         }
 
         int qty = dialog.getAddedQuantity();
-        if (!screenLogic.addStockAt(rowIndex, qty)) {
+        boolean added = Product.ProductsCatalog.getInstance().addStockAndSave(selected, qty);
+        if (!added) {
             return;
         }
 
@@ -307,7 +333,14 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         );
         refreshProductRows();
     }
-
+   ////////////////////////// hasta iya
+   //////////////
+   
+   public void refreshStockView() {
+        Product.ProductsCatalog.getInstance().syncStockFromFile();
+        refreshProductRows();
+    }
+   /////////////////
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -741,7 +774,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
         // TODO add your handling code here:
         new ProductCartFrame(true, logInId).setVisible(true);
-        this.dispose();;
+        this.dispose();
     }//GEN-LAST:event_jLabel3MouseClicked
 
     /**

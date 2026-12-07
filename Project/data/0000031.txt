@@ -1,0 +1,24 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Cashier01	                       Tran#: 0000031
+Date: 2026-12-03	Time: 09:52 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Fresh Milk                  1              Php 145.25
+Shampoo                  1              Php 145.00
+Soap                  1              Php 30.00
+Biscuits                  1              Php 74.50
+======================================
+Subtotal: Php 394.75
+Discount: Php 7.45
+TOTAL AMOUNT DUE: Php 387.30
+Total Tendered: Php 400.00
+Change: Php 12.70
+======================================
+VATABLE SALE: Php 345.80
+VAT AMOUNT (12%): Php 41.50
+======================================
+                 THANK YOU FOR SHOPPING!

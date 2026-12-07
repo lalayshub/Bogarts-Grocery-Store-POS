@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Cashier	     Tran#: 0000044
+Date: 2026-12-06	Time: 05:58 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Biscuits                  1              Php 74.50
+======================================
+Subtotal: Php 74.50
+Discount: Php 7.45
+TOTAL AMOUNT DUE: Php 67.05
+Total Tendered: Php 80.00
+Change: Php 12.95
+======================================
+VATABLE SALE: Php 59.87
+VAT AMOUNT (12%): Php 7.18
+======================================
+                 THANK YOU FOR SHOPPING!

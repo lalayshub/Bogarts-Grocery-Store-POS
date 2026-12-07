@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Admin	     Tran#: 0000038
+Date: 2026-12-06	Time: 05:25 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Coffee                  1              Php 37.00
+======================================
+Subtotal: Php 37.00
+Discount: Php 3.70
+TOTAL AMOUNT DUE: Php 33.30
+Total Tendered: Php 50.00
+Change: Php 16.70
+======================================
+VATABLE SALE: Php 29.73
+VAT AMOUNT (12%): Php 3.57
+======================================
+                 THANK YOU FOR SHOPPING!

@@ -1,16 +1,10 @@
 package Product;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author Lenovo
- */
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
+import java.io.FileWriter;
+import java.util.Scanner;
 
 public class ProductsCatalog {
 
@@ -24,7 +18,27 @@ public class ProductsCatalog {
     }
 
     public static class Item {
+
+        public int getStock() {
+            return stock;
+        }
+
+        public void setStock(int stock) {
+            this.stock = stock;
+        }
         public final String id;
+
+        public String getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public double getPrice() {
+            return price;
+        }
         public final String name;
         public final double price; 
         public int stock;
@@ -96,5 +110,73 @@ public class ProductsCatalog {
             }
         }
         return result;
+    }
+
+//// Neww Add for Stock Txt
+    
+    
+    
+    
+    public void syncStockFromFile() {
+        File file = new File("data/stock.txt");
+        if (!file.exists()) {
+            saveCatalogToFile();
+            return;
+        }
+
+        try {
+            Scanner sc = new Scanner(file);
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                String[] parts = line.split("\\|");
+
+                if (parts.length >= 2) {
+                    String fileId = parts[0].trim();
+                    int fileStock = Integer.parseInt(parts[1].trim());
+                    Item foundItem = findById(fileId);
+                    if (foundItem != null) {
+                        foundItem.setStock(fileStock);
+                    }
+                }
+            }
+            sc.close();
+        } catch (Exception e) {
+            System.out.println("Error syncing stock from stock.txt.");
+        }
+    }
+    
+
+    public void saveCatalogToFile() {
+        try {
+            File folder = new File("data");
+            if (!folder.exists()) {
+                folder.mkdirs();
+            }
+
+            FileWriter writer = new FileWriter("data/stock.txt");
+            for (int i = 0; i < items.size(); i++) {
+                Item item = items.get(i);
+                writer.write(item.getId() + "|" + item.getStock() + "\n");
+            }
+            writer.close();
+        } catch (Exception e) {
+            System.out.println("Error saving stock to stock.txt.");
+        }
+    }
+
+    public boolean addStockAndSave(Item item, int qty) {
+        boolean added = addStock(item, qty);
+        if (added) {
+            saveCatalogToFile();
+        }
+        return added;
+    }
+
+    public boolean deductStockAndSave(String itemId, int qty) {
+        boolean deducted = deductStock(itemId, qty);
+        if (deducted) {
+            saveCatalogToFile();
+        }
+        return deducted;
     }
 }

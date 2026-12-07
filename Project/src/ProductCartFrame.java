@@ -4,6 +4,7 @@ import Logic.Product;
 import Logic.CartItem;
 import Logic.Clock;
 import Logic.ReceiptData;
+import Product.ProductsCatalog;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
@@ -130,10 +131,21 @@ public class ProductCartFrame extends javax.swing.JFrame {
         return button;
     }
 
+ //////////////// nag iba ako it code iya 
     private void renderProducts(ArrayList<Product> list) {
         productPanel.removeAll();
+        ProductsCatalog catalog = ProductsCatalog.getInstance();
+        catalog.syncStockFromFile();
 
-        for (Product p : list) {
+        for (int i = 0; i < list.size(); i++) {
+            final Product p = list.get(i);
+            ProductsCatalog.Item catalogItem = catalog.findById(p.getId());
+
+            int currentStock = 0;
+            if (catalogItem != null) {
+                currentStock = catalogItem.getStock();
+            }
+
             JPanel row = new JPanel(null);
             row.setPreferredSize(new Dimension(570, 44));
             row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
@@ -141,37 +153,63 @@ public class ProductCartFrame extends javax.swing.JFrame {
 
             JLabel name = new JLabel(p.getName());
             JLabel id = new JLabel(p.getId());
-            JLabel price = new JLabel("Php " + String.format("%.2f", p.getPrice()));
-            JLabel qtyDisplay = new JLabel("1", SwingConstants.CENTER);
+            JLabel price = new JLabel("Php " + String.format("%.2f", p.getPrice()) + " (Stock: " + currentStock + ")");
+            final JLabel qtyDisplay = new JLabel("1", SwingConstants.CENTER);
 
             JButton add = createButton("Add");
             JButton plus = createButton("+");
             JButton minus = createButton("-");
 
-            name.setBounds(10, 10, 150, 25);
-            id.setBounds(175, 10, 60, 25);
-            price.setBounds(245, 10, 100, 25);
+            name.setBounds(10, 10, 125, 25);
+            id.setBounds(140, 10, 55, 25);
+            price.setBounds(200, 10, 150, 25);
             add.setBounds(355, 5, 65, 34);
             plus.setBounds(430, 5, 45, 34);
             qtyDisplay.setBounds(480, 10, 25, 25);
             minus.setBounds(510, 5, 45, 34);
 
-            final int[] qty = {1};
+            if (currentStock <= 0) {
+                add.setEnabled(false);
+                plus.setEnabled(false);
+                qtyDisplay.setText("0");
+            }
 
-            plus.addActionListener(e -> {
-                qty[0]++;
-                qtyDisplay.setText(String.valueOf(qty[0]));
-            });
-            minus.addActionListener(e -> {
-                if (qty[0] > 1) {
-                    qty[0]--;
-                    qtyDisplay.setText(String.valueOf(qty[0]));
+            final int maxStock = currentStock;
+            final int[] qty = new int[1];
+            qty[0] = 1;
+            if (maxStock <= 0) {
+                qty[0] = 0;
+            }
+
+            plus.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (qty[0] < maxStock) {
+                        qty[0]++;
+                        qtyDisplay.setText(String.valueOf(qty[0]));
+                    }
                 }
             });
-            add.addActionListener(e -> {
-                addToCart(p, qty[0]);
-                qty[0] = 1;
-                qtyDisplay.setText("1");
+
+            minus.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (qty[0] > 1) {
+                        qty[0]--;
+                        qtyDisplay.setText(String.valueOf(qty[0]));
+                    }
+                }
+            });
+
+            add.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (qty[0] > 0) {
+                        addToCart(p, qty[0]);
+                        qty[0] = 1;
+                        qtyDisplay.setText("1");
+                    }
+                }
             });
 
             row.add(name);
@@ -191,21 +229,55 @@ public class ProductCartFrame extends javax.swing.JFrame {
     }
 
     private void addToCart(Product product, int quantity) {
-        for (CartItem item : cartItems) {
+        if (product == null || quantity <= 0) {
+            return;
+        }
+
+        ProductsCatalog catalog = ProductsCatalog.getInstance();
+        catalog.syncStockFromFile();
+        ProductsCatalog.Item stockItem = catalog.findById(product.getId());
+
+        int availableStock = 0;
+        if (stockItem != null) {
+            availableStock = stockItem.getStock();
+        }
+
+        if (availableStock < quantity) {
+            JOptionPane.showMessageDialog(this, "Not enough stock. Available: " + availableStock);
+            return;
+        }
+
+        boolean deducted = catalog.deductStockAndSave(product.getId(), quantity);
+        if (!deducted) {
+            return;
+        }
+
+        for (int i = 0; i < cartItems.size(); i++) {
+            CartItem item = cartItems.get(i);
             if (item.getProduct().getId().equals(product.getId())) {
                 item.setQuantity(item.getQuantity() + quantity);
                 updateCart();
+                renderProducts(products);
                 return;
             }
         }
+
         cartItems.add(new CartItem(product, quantity));
         updateCart();
+        renderProducts(products);
+        
+        
+        ////////////////////////////////////////////////////////
+        if (salesHistory != null) {
+            salesHistory.refreshStockView();
+        }
     }
-
-    private void updateCart() {
+     private void updateCart() {
         cartPanel.removeAll();
 
-        for (CartItem item : cartItems) {
+        for (int i = 0; i < cartItems.size(); i++) {
+            final CartItem item = cartItems.get(i);
+
             JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 6));
             row.setPreferredSize(new Dimension(242, 40));
             row.setMaximumSize(new Dimension(242, 40));
@@ -223,9 +295,19 @@ public class ProductCartFrame extends javax.swing.JFrame {
             JButton remove = createButton("x");
             remove.setPreferredSize(new Dimension(32, 25));
             remove.setMargin(new Insets(0, 0, 0, 0));
-            remove.addActionListener(e -> {
-                cartItems.remove(item);
-                updateCart();
+            remove.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    ProductsCatalog catalog = ProductsCatalog.getInstance();
+                    catalog.syncStockFromFile();
+                    ProductsCatalog.Item stockItem = catalog.findById(item.getProduct().getId());
+                    if (stockItem != null) {
+                        catalog.addStockAndSave(stockItem, item.getQuantity());
+                    }
+                    cartItems.remove(item);
+                    updateCart();
+                    renderProducts(products);
+                }
             });
 
             row.add(name);

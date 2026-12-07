@@ -1,0 +1,22 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Cashier	     Tran#: 0000037
+Date: 2026-12-06	Time: 01:06 AM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Sugar                  1              Php 55.00
+Laundry Detergent                  1              Php 210.35
+======================================
+Subtotal: Php 265.35
+Discount: Php 0.00
+TOTAL AMOUNT DUE: Php 265.35
+Total Tendered: Php 300.00
+Change: Php 34.65
+======================================
+VATABLE SALE: Php 236.92
+VAT AMOUNT (12%): Php 28.43
+======================================
+                 THANK YOU FOR SHOPPING!

@@ -1,8 +1,20 @@
-
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import javax.swing.JOptionPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
+ */
+
+/**
+ *
+ * @author Lenovo
+ */
 public class RestockItemDialog extends javax.swing.JDialog {
 
     private int currentStock;
@@ -23,13 +35,8 @@ public class RestockItemDialog extends javax.swing.JDialog {
         this(parent, modal);
         setItemData(itemId, itemName, currentStock);
     }
-
-    /**
-     * Creates new form RestockItemDialog
-     */
-    public RestockItemDialog() {
-        this(null, true, "ITM01", "FRESH MILK", 99);
-    }
+    
+    
 
     public void setItemData(String itemId, String itemName, int currentStock) {
         this.currentStock = currentStock;
@@ -37,8 +44,15 @@ public class RestockItemDialog extends javax.swing.JDialog {
         this.addedQuantity = 0;
         this.saved = false;
 
-        String idText = itemId != null ? itemId : "";
-        String nameText = itemName != null ? itemName.toUpperCase() : "";
+        String idText = "";
+        if (itemId != null) {
+            idText = itemId;
+        }
+
+        String nameText = "";
+        if (itemName != null) {
+            nameText = itemName.toUpperCase();
+        }
 
         jLabel1.setText("RESTOCK ITEM - " + idText + " " + nameText);
         jLabel2.setText("Current Stock: " + this.currentStock);
@@ -46,41 +60,51 @@ public class RestockItemDialog extends javax.swing.JDialog {
         jTextField1.setText("");
     }
 
-    private void lockDialogSize() {
-        java.awt.Dimension fixedSize = new java.awt.Dimension(400, 420);
-        setResizable(false);
-        setMinimumSize(fixedSize);
-        setPreferredSize(fixedSize);
-        setMaximumSize(fixedSize);
-        setSize(fixedSize);
-    }
+   
 
-    private void setupListeners() {
+private void setupListeners() {
+        jTextField1.addKeyListener(new KeyListener() {
+            public void keyTyped(KeyEvent evt) {
+                char c = evt.getKeyChar();
+                if (!Character.isDigit(c)) {
+                    evt.consume();
+                }
+            }
+
+            public void keyPressed(KeyEvent evt) {
+            }
+
+            public void keyReleased(KeyEvent evt) {
+            }
+        });
+
         jTextField1.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
             public void insertUpdate(DocumentEvent e) {
                 refreshNewStockLabel();
             }
 
-            @Override
             public void removeUpdate(DocumentEvent e) {
                 refreshNewStockLabel();
             }
 
-            @Override
             public void changedUpdate(DocumentEvent e) {
                 refreshNewStockLabel();
             }
         });
 
-        jButton1.addActionListener(evt -> handleSave());
+        jButton1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                handleSave();
+            }
+        });
     }
+
 
     private void refreshNewStockLabel() {
         String text = jTextField1.getText().trim();
         if (text.isEmpty()) {
-            newStock = currentStock;
-            jLabel5.setText("New Stock: " + newStock);
+            this.newStock = this.currentStock;
+            jLabel5.setText("New Stock: " + this.newStock);
             return;
         }
 
@@ -90,8 +114,8 @@ public class RestockItemDialog extends javax.swing.JDialog {
                 jLabel5.setText("New Stock: Invalid");
                 return;
             }
-            newStock = currentStock + addQty;
-            jLabel5.setText("New Stock: " + newStock);
+            this.newStock = this.currentStock + addQty;
+            jLabel5.setText("New Stock: " + this.newStock);
         } catch (NumberFormatException ex) {
             jLabel5.setText("New Stock: Invalid");
         }
@@ -124,7 +148,7 @@ public class RestockItemDialog extends javax.swing.JDialog {
             }
 
             this.addedQuantity = addQty;
-            this.newStock = currentStock + addQty;
+            this.newStock = this.currentStock + addQty;
             this.saved = true;
             dispose();
         } catch (NumberFormatException ex) {
@@ -148,6 +172,69 @@ public class RestockItemDialog extends javax.swing.JDialog {
 
     public int getNewStock() {
         return newStock;
+    }
+    
+    
+    
+    
+    private void lockDialogSize() {
+        java.awt.Dimension fixedSize = new java.awt.Dimension(460, 420);
+        setResizable(false);
+        setMinimumSize(fixedSize);
+        setPreferredSize(fixedSize);
+        setMaximumSize(fixedSize);
+        setSize(fixedSize);
+
+        // Ayusin ang buong jPanel1 para pantay-pantay at walang putol
+        jPanel1.removeAll();
+        jPanel1.setLayout(new java.awt.BorderLayout(0, 12));
+        jPanel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 16, 16));
+
+        // Header (jPanel2)
+        jPanel2.setPreferredSize(new java.awt.Dimension(0, 56));
+        jPanel1.add(jPanel2, java.awt.BorderLayout.NORTH);
+
+        // Center form stack
+        javax.swing.JPanel centerPanel = new javax.swing.JPanel();
+        centerPanel.setOpaque(false);
+        centerPanel.setLayout(new javax.swing.BoxLayout(centerPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        jPanel3.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 40));
+        jPanel3.setPreferredSize(new java.awt.Dimension(400, 40));
+
+        jLabel4.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 2, 4, 0));
+
+        jPanel4.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 58));
+        jPanel4.setPreferredSize(new java.awt.Dimension(400, 58));
+        jTextField1.setPreferredSize(new java.awt.Dimension(220, 40));
+
+        javax.swing.JPanel spacer = new javax.swing.JPanel();
+        spacer.setOpaque(false);
+        spacer.setMaximumSize(new java.awt.Dimension(0, 12));
+        spacer.setPreferredSize(new java.awt.Dimension(0, 12));
+
+        jPanel5.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 40));
+        jPanel5.setPreferredSize(new java.awt.Dimension(400, 40));
+
+        jPanel3.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        jPanel4.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        jPanel5.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+
+        centerPanel.add(jPanel3);
+        centerPanel.add(jLabel4);
+        centerPanel.add(jPanel4);
+        centerPanel.add(spacer);
+        centerPanel.add(jPanel5);
+
+        jPanel1.add(centerPanel, java.awt.BorderLayout.CENTER);
+
+        // Bottom SAVE button (jButton1)
+        jButton1.setPreferredSize(new java.awt.Dimension(0, 52));
+        jPanel1.add(jButton1, java.awt.BorderLayout.SOUTH);
+
+        revalidate();
+        repaint();
     }
 
     /**
@@ -339,9 +426,6 @@ public class RestockItemDialog extends javax.swing.JDialog {
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -349,22 +433,21 @@ public class RestockItemDialog extends javax.swing.JDialog {
                     break;
                 }
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(RestockItemDialog.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(RestockItemDialog.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(RestockItemDialog.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(RestockItemDialog.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new RestockItemDialog().setVisible(true);
-            }
+        /* Create and display the dialog */
+        java.awt.EventQueue.invokeLater(() -> {
+            RestockItemDialog dialog = new RestockItemDialog(new javax.swing.JFrame(), true);
+            dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosing(java.awt.event.WindowEvent e) {
+                    System.exit(0);
+                }
+            });
+            dialog.setVisible(true);
         });
     }
 

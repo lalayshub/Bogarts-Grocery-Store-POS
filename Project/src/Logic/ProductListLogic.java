@@ -1,8 +1,7 @@
-package logic;
-
-import Product.ProductsCatalog;
+package Logic;
 
 import java.util.List;
+import Product.ProductsCatalog;
 
 public class ProductListLogic {
 
@@ -10,10 +9,12 @@ public class ProductListLogic {
     private List<ProductsCatalog.Item> currentResults;
 
     public ProductListLogic() {
+        catalog.syncStockFromFile();
         this.currentResults = catalog.getItems();
     }
 
     public List<ProductsCatalog.Item> searchProducts(String keyword) {
+        catalog.syncStockFromFile();
         currentResults = catalog.search(keyword);
         return currentResults;
     }
@@ -30,17 +31,21 @@ public class ProductListLogic {
         if (item == null || qtyToAdd <= 0) {
             return false;
         }
-        return catalog.addStock(item, qtyToAdd);
+        return catalog.addStockAndSave(item, qtyToAdd);
     }
 
     public String getProductRowText(int rowIndex) {
         ProductsCatalog.Item item = getProductAt(rowIndex);
-        return (item == null) ? "" : item.formatRow();
+        if (item == null) {
+            return "";
+        }
+        return item.formatRow();
     }
 
     public int getResultCount() {
-        return (currentResults == null) ? 0 : currentResults.size();
+        if (currentResults == null) {
+            return 0;
+        }
+        return currentResults.size();
     }
-    
-    
 }

@@ -1,0 +1,24 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+=====================================
+Cashier ID: Admin	     Tran#: 0000054
+Date: 2026-12-07	Time: 05:12 PM
+=====================================
+DESCRIPTION          QTY          AMOUNT
+Biscuits                  1              Php 74.50
+Sugar                  1              Php 55.00
+Coffee                  1              Php 37.00
+Fresh Milk                  1              Php 145.25
+=====================================
+Subtotal: Php 311.75
+Discount: Php 11.15
+TOTAL AMOUNT DUE: Php 300.60
+Total Tendered: Php 301.00
+Change: Php 0.40
+=====================================
+VATABLE SALE: Php 268.39
+VAT AMOUNT (12%): Php 32.21
+=====================================
+                 THANK YOU FOR SHOPPING!

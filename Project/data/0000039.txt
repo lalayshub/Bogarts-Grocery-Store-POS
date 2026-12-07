@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Admin	     Tran#: 0000039
+Date: 2026-12-06	Time: 05:26 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Soap                  1              Php 30.00
+======================================
+Subtotal: Php 30.00
+Discount: Php 0.00
+TOTAL AMOUNT DUE: Php 30.00
+Total Tendered: Php 30.00
+Change: Php 0.00
+======================================
+VATABLE SALE: Php 26.79
+VAT AMOUNT (12%): Php 3.21
+======================================
+                 THANK YOU FOR SHOPPING!

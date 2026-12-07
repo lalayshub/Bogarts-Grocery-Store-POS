@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: 	                       Tran#: 0000030
+Date: 2026-12-03	Time: 09:30 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Fresh Milk                  1              Php 145.25
+======================================
+Subtotal: Php 145.25
+Discount: Php 0.00
+TOTAL AMOUNT DUE: Php 145.25
+Total Tendered: Php 150.00
+Change: Php 4.75
+======================================
+VATABLE SALE: Php 129.69
+VAT AMOUNT (12%): Php 15.56
+======================================
+                 THANK YOU FOR SHOPPING!

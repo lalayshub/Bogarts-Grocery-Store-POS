@@ -20,17 +20,17 @@ public class Receipt extends javax.swing.JFrame {
     /**
      * Creates new form Receipt
      */
-    private boolean admin;
+    private boolean isAdmin;
     private ReceiptData receiptData;
     private SalesHistoryAndProductList salesHistory;
     
-    public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory, boolean Admin) {
+    public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory, boolean admin) {
 
         initComponents();
       
         this.receiptData = receiptData;
         this.salesHistory = salesHistory;
-        this.admin = Admin;
+        this.isAdmin = admin;
         pack();
         setLocationRelativeTo(null);
         Clock.startClock(Time, Date);
@@ -54,12 +54,12 @@ public class Receipt extends javax.swing.JFrame {
         String receiptText = "\n\tBogart's Grocery Store"
                 + "\n            OWNED&OPERATED BY: GROUP8"
                 + "\n\t     SALES INVOICE"
-                + "\n======================================"
+                + "\n====================================="
                 + "\nCashier ID: " + data.cashierId
                 + "\t     Tran#: " + data.transNo
                 + "\nDate: " + data.date
                 + "\tTime: " + data.time.format(DateTimeFormatter.ofPattern("hh:mm a"))
-                + "\n======================================"
+                + "\n====================================="
                 + "\nDESCRIPTION          QTY          AMOUNT";
       
         for (CartItem item : data.items) {
@@ -70,16 +70,16 @@ public class Receipt extends javax.swing.JFrame {
         }
 
         receiptText = receiptText
-                + "\n======================================"
+                + "\n====================================="
                 + "\nSubtotal: Php " + String.format("%.2f", data.subtotal)
                 + "\nDiscount: Php " + String.format("%.2f", data.discount)
                 + "\nTOTAL AMOUNT DUE: Php " + String.format("%.2f", data.totalAmountDue)
                 + "\nTotal Tendered: Php " + String.format("%.2f", data.rendered)
                 + "\nChange: Php " + String.format("%.2f", data.change)
-                + "\n======================================"
+                + "\n====================================="
                 + "\nVATABLE SALE: Php " + String.format("%.2f", data.vatAble)
                 + "\nVAT AMOUNT (12%): Php " + String.format("%.2f", data.vatAmount)
-                + "\n======================================"
+                + "\n====================================="
                 + "\n                 THANK YOU FOR SHOPPING!";
 
         receipt.setText(receiptText);//complete receipt
@@ -387,7 +387,7 @@ public class Receipt extends javax.swing.JFrame {
 
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
         // TODO add your handling code here:
-        new ProductCartFrame(admin, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
+        new ProductCartFrame(isAdmin, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
         this.dispose();
     }//GEN-LAST:event_jLabel3MouseClicked
 

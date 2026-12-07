@@ -1,0 +1,21 @@
+
+	Bogart's Grocery Store
+            OWNED&OPERATED BY: GROUP8
+	     SALES INVOICE
+======================================
+Cashier ID: Admin	     Tran#: 0000043
+Date: 2026-12-06	Time: 05:53 PM
+======================================
+DESCRIPTION          QTY          AMOUNT
+Shampoo                  1              Php 145.00
+======================================
+Subtotal: Php 145.00
+Discount: Php 0.00
+TOTAL AMOUNT DUE: Php 145.00
+Total Tendered: Php 145.00
+Change: Php 0.00
+======================================
+VATABLE SALE: Php 129.46
+VAT AMOUNT (12%): Php 15.54
+======================================
+                 THANK YOU FOR SHOPPING!
