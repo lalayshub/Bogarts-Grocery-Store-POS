@@ -35,7 +35,7 @@ public class Registry extends javax.swing.JFrame {
 
         time.setForeground(Color.BLUE);
         Clock.startClock(time, date);
-        JOptionPane.showMessageDialog(this, panel);
+        JOptionPane.showMessageDialog(this, panel,"Welcome", JOptionPane.PLAIN_MESSAGE);
 
     }
 
@@ -58,6 +58,8 @@ public class Registry extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         pnlBorder.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 4, true));
+        pnlBorder.setMaximumSize(new java.awt.Dimension(898, 552));
+        pnlBorder.setMinimumSize(new java.awt.Dimension(898, 552));
 
         pnlColoredRec.setBackground(new java.awt.Color(95, 167, 208));
 

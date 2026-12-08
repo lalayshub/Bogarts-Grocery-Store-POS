@@ -3,6 +3,7 @@ import Logic.ReceiptData;
 import Logic.CartItem;
 import Logic.Clock;
 import Logic.FileHandler;
+import Product.ProductsCatalog;
 import java.awt.Color;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -23,11 +24,11 @@ public class Receipt extends javax.swing.JFrame {
     private boolean isAdmin;
     private ReceiptData receiptData;
     private SalesHistoryAndProductList salesHistory;
-    
+
     public Receipt(ReceiptData receiptData, SalesHistoryAndProductList salesHistory, boolean admin) {
 
         initComponents();
-      
+
         this.receiptData = receiptData;
         this.salesHistory = salesHistory;
         this.isAdmin = admin;
@@ -61,7 +62,7 @@ public class Receipt extends javax.swing.JFrame {
                 + "\tTime: " + data.time.format(DateTimeFormatter.ofPattern("hh:mm a"))
                 + "\n====================================="
                 + "\nDESCRIPTION          QTY          AMOUNT";
-      
+
         for (CartItem item : data.items) {
             receiptText = receiptText
                     + "\n" + item.getProduct().getName()
@@ -109,10 +110,10 @@ public class Receipt extends javax.swing.JFrame {
             jLabel7.setText("Change: Php " + String.format("%.2f", receiptData.change));
 
             displayReceipt(receiptData);
-            
-            boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, BigDecimal.valueOf(receiptData.totalAmountDue),receipt.getText());
-            
-            if(!saved){
+
+            boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, BigDecimal.valueOf(receiptData.totalAmountDue), receipt.getText());
+
+            if (!saved) {
                 return;
             }
             jButton1.setEnabled(false);
@@ -381,13 +382,23 @@ public class Receipt extends javax.swing.JFrame {
 
     private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
         // TODO add your handling code here:
-       receipt.setVisible(true);
+        receipt.setVisible(true);
         confirmPayment();//process payment
     }//GEN-LAST:event_jButton1MouseClicked
 
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
         // TODO add your handling code here:
-        new ProductCartFrame(isAdmin, receiptData.cashierId).setVisible(true);//return to checkout without losing the cashierid
+        if (jButton1.isEnabled()) {
+            ProductsCatalog catalog = ProductsCatalog.getInstance();
+            catalog.syncStockFromFile();
+            for (CartItem item : receiptData.items) {
+                ProductsCatalog.Item p = catalog.findById(item.getProduct().getId());
+                if (p != null) {
+                    catalog.addStockAndSave(p, item.getQuantity());
+                }
+            }
+        }
+        new ProductCartFrame(isAdmin, receiptData.cashierId).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jLabel3MouseClicked
 

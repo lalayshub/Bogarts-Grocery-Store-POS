@@ -27,8 +27,8 @@ public class ProductCartFrame extends javax.swing.JFrame {
     private static SalesHistoryAndProductList salesHistory;
     private String logIn;
     private boolean admin;
-    private final Color BLUE = new Color(105, 175, 215);
-    private final Color GRAY = new Color(215, 215, 215);
+    private final Color BLUE = new Color(95, 167, 208);
+    private final Color GRAY = new Color(204, 204, 204);
 
     // Only these products get a discount (change the IDs or rate here)
     private final List<String> DISCOUNTED_IDS = Arrays.asList("ITM02", "ITM04");
@@ -393,9 +393,9 @@ public class ProductCartFrame extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Bogart's Grocery Store");
         setBackground(new java.awt.Color(255, 255, 255));
-        setMinimumSize(new java.awt.Dimension(900, 525));
-        setResizable(false);
-        setSize(new java.awt.Dimension(900, 525));
+        setMinimumSize(new java.awt.Dimension(898, 552));
+        setPreferredSize(new java.awt.Dimension(898, 552));
+        setSize(new java.awt.Dimension(898, 552));
 
         pnlHeader.setBackground(new java.awt.Color(105, 175, 215));
         pnlHeader.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -404,7 +404,8 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblProductTitle.setForeground(new java.awt.Color(255, 255, 255));
         lblProductTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblProductTitle.setText("Product List");
-        pnlHeader.add(lblProductTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 10, 200, 40));
+        lblProductTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        pnlHeader.add(lblProductTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 10, 200, 30));
 
         lblStoreTitle.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblStoreTitle.setForeground(new java.awt.Color(255, 255, 255));
@@ -418,10 +419,10 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblCartTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCartTitle.setText("Cart");
         lblCartTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        pnlHeader.add(lblCartTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 10, -1, 40));
+        pnlHeader.add(lblCartTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 10, -1, 30));
 
-        txtSearch.setBackground(new java.awt.Color(215, 215, 215));
-        txtSearch.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        txtSearch.setBackground(new java.awt.Color(204, 204, 204));
+        txtSearch.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtSearch.setText("Enter Item ID");
 
         javax.swing.GroupLayout productPanelLayout = new javax.swing.GroupLayout(productPanel);
@@ -437,7 +438,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
 
         productScroll.setViewportView(productPanel);
 
-        pnlCart.setBackground(new java.awt.Color(215, 215, 215));
+        pnlCart.setBackground(new java.awt.Color(204, 204, 204));
         pnlCart.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         javax.swing.GroupLayout cartPanelLayout = new javax.swing.GroupLayout(cartPanel);
@@ -471,6 +472,11 @@ public class ProductCartFrame extends javax.swing.JFrame {
         btnSales.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 btnSalesMouseClicked(evt);
+            }
+        });
+        btnSales.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSalesActionPerformed(evt);
             }
         });
 
@@ -518,7 +524,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
                             .addComponent(Date))
                         .addGap(72, 72, 72)
                         .addComponent(btnSales, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(20, 20, 20)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnProducts, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(20, 20, 20)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -538,7 +544,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
                         .addComponent(productScroll, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(34, 34, 34)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                                 .addComponent(btnSales, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(btnProducts, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(layout.createSequentialGroup()
@@ -573,6 +579,10 @@ public class ProductCartFrame extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnProductsMouseClicked
 
+    private void btnSalesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalesActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSalesActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -603,7 +613,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-              //  new ProductCartFrame().setVisible(true);
+              // new ProductCartFrame().setVisible(true);
             }
         });
     }
