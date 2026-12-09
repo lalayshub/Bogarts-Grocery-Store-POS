@@ -53,38 +53,38 @@ public class Receipt extends javax.swing.JFrame {
     //receipt format along with the transinfo 
     private void displayReceipt(ReceiptData data) {
 
-    String receiptText = "\n\t    Bogart's Grocery Store"
-            + "\n       OWNED&OPERATED BY: GROUP8"
-            + "\n\t       SALES INVOICE"
-            + "\n========================================"
-            + String.format("\nCashier ID: %-13s Tran#: %s", data.cashierId, data.transNo)
-            + String.format("\nDate: %-20s Time: %s",
-                    data.date,
-                    data.time.format(DateTimeFormatter.ofPattern("hh:mm a")))
-            + "\n========================================"
-            + String.format("\n%-18s %4s %12s", "DESCRIPTION", "QTY", "AMOUNT");
+        String receiptText = "\n\t    Bogart's Grocery Store"
+                + "\n       OWNED&OPERATED BY: GROUP8"
+                + "\n\t       SALES INVOICE"
+                + "\n========================================"
+                + String.format("\nCashier ID: %-13s Tran#: %s", data.cashierId, data.transNo)
+                + String.format("\nDate: %-20s Time: %s",
+                        data.date,
+                        data.time.format(DateTimeFormatter.ofPattern("hh:mm a")))
+                + "\n========================================"
+                + String.format("\n%-18s %4s %12s", "DESCRIPTION", "QTY", "AMOUNT");
 
-    for (CartItem item : data.items) {
+        for (CartItem item : data.items) {
 
-        receiptText += String.format("\n%-18s %4d %12s",
-                item.getProduct().getName(),
-                item.getQuantity(),
-                "Php " + String.format("%.2f", item.getSubtotal()));
-    }
+            receiptText += String.format("\n%-18s %4d %12s",
+                    item.getProduct().getName(),
+                    item.getQuantity(),
+                    "Php " + String.format("%.2f", item.getSubtotal()));
+        }
 
-    receiptText += "\n========================================"
-            + String.format("\n%-22s %14s", "Subtotal:", "Php " + String.format("%.2f", data.subtotal))
-            + String.format("\n%-22s %14s", "Discount:", "Php " + String.format("%.2f", data.discount))
-            + String.format("\n%-22s %14s", "TOTAL AMOUNT DUE:", "Php " + String.format("%.2f", data.totalAmountDue))
-            + String.format("\n%-22s %14s", "Total Tendered:", "Php " + String.format("%.2f", data.rendered))
-            + String.format("\n%-22s %14s", "Change:", "Php " + String.format("%.2f", data.change))
-            + "\n========================================"
-            + String.format("\n%-22s %14s", "VATABLE SALE:", "Php " + String.format("%.2f", data.vatAble))
-            + String.format("\n%-22s %14s", "VAT AMOUNT (12%):", "Php " + String.format("%.2f", data.vatAmount))
-            + "\n========================================"
-            + "\n         THANK YOU FOR SHOPPING!";
+        receiptText += "\n========================================"
+                + String.format("\n%-22s %14s", "Subtotal:", "Php " + String.format("%.2f", data.subtotal))
+                + String.format("\n%-22s %14s", "Discount:", "Php " + String.format("%.2f", data.discount))
+                + String.format("\n%-22s %14s", "TOTAL AMOUNT DUE:", "Php " + String.format("%.2f", data.totalAmountDue))
+                + String.format("\n%-22s %14s", "Total Tendered:", "Php " + String.format("%.2f", data.rendered))
+                + String.format("\n%-22s %14s", "Change:", "Php " + String.format("%.2f", data.change))
+                + "\n========================================"
+                + String.format("\n%-22s %14s", "VATABLE SALE:", "Php " + String.format("%.2f", data.vatAble))
+                + String.format("\n%-22s %14s", "VAT AMOUNT (12%):", "Php " + String.format("%.2f", data.vatAmount))
+                + "\n========================================"
+                + "\n         THANK YOU FOR SHOPPING!";
 
-    receipt.setText(receiptText);//complete receipt
+        receipt.setText(receiptText);//complete receipt
     }
 
     //main payment method
@@ -117,6 +117,9 @@ public class Receipt extends javax.swing.JFrame {
             if (saved) {
                 FileHandler file = new FileHandler();
                 file.updateInitialAmount(receiptData.totalAmountDue);
+
+                jButton1.setEnabled(false);
+                amountTextField.setEditable(false);
                 return;
             }
             jButton1.setEnabled(false);
@@ -410,9 +413,6 @@ public class Receipt extends javax.swing.JFrame {
 
     private void jButton1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton1MouseClicked
         // TODO add your handling code here:
-        if (!jButton1.isEnabled()) {
-            return;
-        }
         receipt.setVisible(true);
         confirmPayment();//process payment
     }//GEN-LAST:event_jButton1MouseClicked
@@ -471,7 +471,7 @@ public class Receipt extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                
+
             }
         });
     }

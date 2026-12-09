@@ -15,7 +15,7 @@ public class Registry extends javax.swing.JFrame {
     public Registry() {
         initComponents();
         setTitle("Login");
-        ImageIcon logo = new ImageIcon("C:/Users/Client/Downloads/Bogarts Grocery Store Badge.png");
+        ImageIcon logo = new ImageIcon("C:/Users/Client/Downloads/Glossy DailyPick Grocery Badge.png");
         setIconImage(logo.getImage());
         lblError.setVisible(false);//hides error message at startup
         setLocationRelativeTo(null);//places the window in the center
@@ -46,31 +46,37 @@ public class Registry extends javax.swing.JFrame {
 
     private boolean enterInitialAmount() {
 
-        FileHandler fileHandler = new FileHandler();
+        FileHandler file = new FileHandler();
 
-        String input = JOptionPane.showInputDialog(this, "Enter Initial Cash Fund:", "Cash Fund", JOptionPane.PLAIN_MESSAGE);
+        if (file.newDay()) {
+            String input = JOptionPane.showInputDialog(this, "Enter Initial Cash Fund:", "Cash Fund", JOptionPane.PLAIN_MESSAGE);
 
-        if (input == null || input.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Initial cash fund is required!");
-            return false;
-        }
-
-        try {
-            double amount = Double.parseDouble(input);
-
-            if (amount < 0) {
-                JOptionPane.showMessageDialog(this, "Invalid amount!");
+            if (input == null || input.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Initial cash fund is required!");
                 return false;
             }
+            try {
+                double amount = Double.parseDouble(input);
 
-            fileHandler.initialAmount(amount);
+                if (amount < 0) {
+                    JOptionPane.showMessageDialog(this, "Invalid amount!");
+                    return false;
+                }
 
-            JOptionPane.showMessageDialog(this, "Initial Cash Fund: Php " + String.format("%,.2f", amount));
+                file.initialAmount(amount);
+
+                JOptionPane.showMessageDialog(this, "Initial Cash Fund: Php " + String.format("%,.2f", amount));
+                return true;
+
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "Please enter a valid amount!");
+                return false;
+            }
+        } else {
+
+            double amount = file.loadInitialAmount();
+            JOptionPane.showMessageDialog(this, "Current Cash Balance: Php " + String.format("%.2f", amount));
             return true;
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid amount!");
-            return false;
         }
     }
 

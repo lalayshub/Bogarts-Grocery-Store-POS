@@ -3,6 +3,8 @@ package Logic;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 public class FileHandler {
@@ -10,6 +12,7 @@ public class FileHandler {
     public void initialAmount(double amount) {
         try {
             FileWriter writer = new FileWriter("data/initial amount.txt");
+            writer.write(LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) + "\n");
             writer.write(String.valueOf(amount));
             writer.close();
 
@@ -26,6 +29,16 @@ public class FileHandler {
                 return 0.0;
             }
             Scanner sc = new Scanner(file);
+            if(!sc.hasNextLine()){
+                sc.close();
+                return 0.0;
+            }
+            sc.nextLine();
+            
+            if(!sc.hasNextDouble()){
+                sc.close();
+                return 0.0;
+            }
             double amount = sc.nextDouble();
             sc.close();
             return amount;
@@ -35,8 +48,40 @@ public class FileHandler {
         }
 
     }
-    public void updateInitialAmount(double amount){
+
+    public void updateInitialAmount(double amount) {
         initialAmount(loadInitialAmount() + amount);
+    }
+
+    public boolean newDay() {
+        try {
+            File file = new File("data/initial amount.txt");
+
+            if (!file.exists()) {
+                return true;
+            }
+            Scanner sc = new Scanner(file);
+            if (!sc.hasNextLine()) {
+                sc.close();
+                return true;
+            }
+            String savedDate = sc.nextLine();
+            
+            if (!sc.hasNextDouble()) {
+                sc.close();
+                return true;
+            }
+            sc.nextDouble();
+            sc.close();
+
+            String today = LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+
+            return !savedDate.equals(today);
+
+        } catch (IOException e) {
+            return true;
+
+        }
     }
 
     public void createCredentials() {

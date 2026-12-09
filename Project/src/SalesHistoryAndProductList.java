@@ -1,7 +1,6 @@
 
 import Logic.Clock;
 import Logic.FileHandler;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javax.swing.JButton;
@@ -27,7 +26,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import java.io.File;
 import javax.swing.BorderFactory;
-import com.toedter.calendar.JDateChooser;
 import java.time.ZoneId;
 //dapat may search product
 //logo
@@ -117,8 +115,6 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
         Clock.startClock(Time, Date);
         initScreenLogic();
-        JDateChooser fromDateChooser = new JDateChooser();
-        JDateChooser toDateChooser = new JDateChooser();
         fromDateChooser.setDateFormatString("MM/dd/yyyy");
         toDateChooser.setDateFormatString("MM/dd/yyyy");
         loadSales();//retrieve previous transaction
