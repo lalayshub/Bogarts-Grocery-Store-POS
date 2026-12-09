@@ -4,6 +4,7 @@ import Logic.FileHandler;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -13,13 +14,17 @@ public class Registry extends javax.swing.JFrame {
 
     public Registry() {
         initComponents();
-        lblError.setVisible(false);
+        setTitle("Login");
+        ImageIcon logo = new ImageIcon("C:/Users/Client/Downloads/Bogarts Grocery Store Badge.png");
+        setIconImage(logo.getImage());
+        lblError.setVisible(false);//hides error message at startup
         setLocationRelativeTo(null);//places the window in the center
         pack();//adjusts the window based on the size of my frame
 
     }
+
     //displays the local date/time
-    private void messageDialog() {
+    private void welcomeDialog() {
         JLabel lblToday = new JLabel("Today is", SwingConstants.CENTER);
         JLabel date = new JLabel("", SwingConstants.CENTER);
         JLabel time = new JLabel("", SwingConstants.CENTER);
@@ -29,14 +34,44 @@ public class Registry extends javax.swing.JFrame {
         panel.add(time);
         panel.add(date);
 
-        lblToday.setFont(new Font("Segoe", Font.PLAIN, 16));
-        time.setFont(new Font("Segoe", Font.PLAIN, 14));
-        date.setFont(new Font("Segoe", Font.PLAIN, 14));
+        lblToday.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        time.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        date.setFont(new Font("Segoe UI", Font.PLAIN, 14));
 
         time.setForeground(Color.BLUE);
         Clock.startClock(time, date);
-        JOptionPane.showMessageDialog(this, panel,"Welcome", JOptionPane.PLAIN_MESSAGE);
+        JOptionPane.showMessageDialog(this, panel, "Welcome", JOptionPane.PLAIN_MESSAGE);
 
+    }
+
+    private boolean enterInitialAmount() {
+
+        FileHandler fileHandler = new FileHandler();
+
+        String input = JOptionPane.showInputDialog(this, "Enter Initial Cash Fund:", "Cash Fund", JOptionPane.PLAIN_MESSAGE);
+
+        if (input == null || input.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Initial cash fund is required!");
+            return false;
+        }
+
+        try {
+            double amount = Double.parseDouble(input);
+
+            if (amount < 0) {
+                JOptionPane.showMessageDialog(this, "Invalid amount!");
+                return false;
+            }
+
+            fileHandler.initialAmount(amount);
+
+            JOptionPane.showMessageDialog(this, "Initial Cash Fund: Php " + String.format("%,.2f", amount));
+            return true;
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid amount!");
+            return false;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -47,13 +82,13 @@ public class Registry extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         pnlBorder = new javax.swing.JPanel();
         pnlColoredRec = new javax.swing.JPanel();
-        lblShop = new javax.swing.JLabel();
         btnLogIn = new javax.swing.JButton();
         lblPass = new javax.swing.JLabel();
         txtFieldCashier = new javax.swing.JTextField();
         lblLogin = new javax.swing.JLabel();
         txtFieldPass = new javax.swing.JPasswordField();
         lblError = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -61,33 +96,21 @@ public class Registry extends javax.swing.JFrame {
         pnlBorder.setMaximumSize(new java.awt.Dimension(898, 552));
         pnlBorder.setMinimumSize(new java.awt.Dimension(898, 552));
 
-        pnlColoredRec.setBackground(new java.awt.Color(95, 167, 208));
-
-        lblShop.setBackground(new java.awt.Color(95, 167, 208));
-        lblShop.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblShop.setForeground(new java.awt.Color(255, 255, 255));
-        lblShop.setText("Bogart's Grocery Store");
+        pnlColoredRec.setBackground(new java.awt.Color(0, 47, 108));
 
         javax.swing.GroupLayout pnlColoredRecLayout = new javax.swing.GroupLayout(pnlColoredRec);
         pnlColoredRec.setLayout(pnlColoredRecLayout);
         pnlColoredRecLayout.setHorizontalGroup(
             pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlColoredRecLayout.createSequentialGroup()
-                .addContainerGap(349, Short.MAX_VALUE)
-                .addComponent(lblShop)
-                .addGap(348, 348, 348))
+            .addGap(0, 892, Short.MAX_VALUE)
         );
         pnlColoredRecLayout.setVerticalGroup(
             pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlColoredRecLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblShop)
-                .addContainerGap(14, Short.MAX_VALUE))
+            .addGap(0, 45, Short.MAX_VALUE)
         );
 
-        btnLogIn.setBackground(new java.awt.Color(95, 167, 208));
-        btnLogIn.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        btnLogIn.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogIn.setBackground(new java.awt.Color(255, 213, 79));
+        btnLogIn.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnLogIn.setText("Log in");
         btnLogIn.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -121,45 +144,57 @@ public class Registry extends javax.swing.JFrame {
         lblError.setForeground(new java.awt.Color(255, 51, 51));
         lblError.setText("*Incorrect password or username.");
 
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Glossy DailyPick Grocery Badge (1).png"))); // NOI18N
+        jLabel1.setMaximumSize(new java.awt.Dimension(80, 80));
+        jLabel1.setMinimumSize(new java.awt.Dimension(80, 80));
+        jLabel1.setPreferredSize(new java.awt.Dimension(80, 80));
+
         javax.swing.GroupLayout pnlBorderLayout = new javax.swing.GroupLayout(pnlBorder);
         pnlBorder.setLayout(pnlBorderLayout);
         pnlBorderLayout.setHorizontalGroup(
             pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(pnlColoredRec, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(pnlBorderLayout.createSequentialGroup()
+                .addGap(299, 299, 299)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBorderLayout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBorderLayout.createSequentialGroup()
                         .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblPass, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(lblLogin, javax.swing.GroupLayout.Alignment.TRAILING))
+                            .addComponent(lblLogin)
+                            .addComponent(lblPass))
                         .addGap(18, 18, 18)
                         .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtFieldCashier, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblError))
-                        .addGap(275, 275, 275))
+                            .addComponent(lblError)
+                            .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(306, 306, 306))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBorderLayout.createSequentialGroup()
                         .addComponent(btnLogIn)
-                        .addGap(403, 403, 403))))
+                        .addGap(393, 393, 393))))
         );
         pnlBorderLayout.setVerticalGroup(
             pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlBorderLayout.createSequentialGroup()
                 .addComponent(pnlColoredRec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(118, 118, 118)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 253, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtFieldCashier, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblLogin))
-                .addGap(50, 50, 50)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPass)
-                    .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPass))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblError)
-                .addGap(63, 63, 63)
+                .addGap(28, 28, 28)
                 .addComponent(btnLogIn)
-                .addContainerGap(148, Short.MAX_VALUE))
+                .addGap(56, 56, 56))
         );
 
         txtFieldCashier.getAccessibleContext().setAccessibleName("");
@@ -217,15 +252,20 @@ public class Registry extends javax.swing.JFrame {
         String passBox = new String(txtFieldPass.getPassword()).trim();//converts the typed password into string
 
         FileHandler file = new FileHandler();
-        
+
         //to check whether the credentials match what is entered
         if (file.checkCredentials(idBox, passBox)) {
             if (idBox.equals("Cashier")) {
-                messageDialog();
-                new ProductCartFrame(false, idBox).setVisible(true);//naka-boolean para if !isAdmin hay di mag-gana kat mga buttons nga para sa admin lang
-                this.dispose();
+                welcomeDialog();
+                if (enterInitialAmount()) {
+
+                    ProductCartFrame cart = new ProductCartFrame(false, idBox);//naka-boolean para if !isAdmin hay di mag-gana kat mga buttons nga para sa admin lang
+                    cart.setVisible(true);
+                    this.dispose();
+                }
+
             } else if (idBox.equals("Admin")) {
-                messageDialog();
+                welcomeDialog();
                 new ProductCartFrame(true, idBox).setVisible(true);//admin buttons/functions available
                 this.dispose();
             }
@@ -282,12 +322,12 @@ public class Registry extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLogIn;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JLabel lblError;
     private javax.swing.JLabel lblLogin;
     private javax.swing.JLabel lblPass;
-    private javax.swing.JLabel lblShop;
     private javax.swing.JPanel pnlBorder;
     private javax.swing.JPanel pnlColoredRec;
     private javax.swing.JTextField txtFieldCashier;
