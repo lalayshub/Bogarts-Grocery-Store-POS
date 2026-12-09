@@ -33,6 +33,7 @@ import java.time.ZoneId;
 
 public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
+    private static final String SEARCH_PLACEHOLDER = "Search Product Stock";
     private String logInId;
     private final ProductListLogic screenLogic = new ProductListLogic();
     private JLabel[] productRowLabels;
@@ -275,6 +276,11 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         refreshProductRows();
     }
 
+    private String getActiveSearchKeyword() {
+        String text = jTextField1.getText().trim();
+        return text.equals(SEARCH_PLACEHOLDER) ? "" : text;
+    }
+
     private void refreshProductRows() {
         int count = screenLogic.searchProducts(jTextField1.getText()).size();
         for (int i = 0; i < productRowLabels.length; i++) {
@@ -337,6 +343,97 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
    public void refreshStockView() {
         Product.ProductsCatalog.getInstance().syncStockFromFile();
         refreshProductRows();
+    }
+// BAGONG ADD: Helper method para sa placeholder na mawawala pag-click at babalik pag-delete/blangko
+
+    private void setupSearchPlaceholder(javax.swing.JTextField field, String placeholder) {
+        Color placeholderColor = Color.GRAY;
+        Color activeColor = Color.BLACK;
+
+        // Ipakita agad ang placeholder sa simula sa kulay gray
+        field.setText(placeholder);
+        field.setForeground(placeholderColor);
+
+        // FocusListener: Inaalis ang placeholder pag-click/focus at ibinabalik kung walang laman pag-alis
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                if (field.getText().equals(placeholder)) {
+                    field.setText("");
+                    field.setForeground(activeColor);
+                }
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                if (field.getText().trim().isEmpty()) {
+                    field.setText(placeholder);
+                    field.setForeground(placeholderColor);
+                }
+            }
+        });
+
+        // DocumentListener: Binabantayan ang pag-type at pagbura ng text sa loob ng field
+        field.getDocument().addDocumentListener(new DocumentListener() {
+            // Sabay na sine-check kung kailangang ipakita o itago ang placeholder depende sa focus at laman
+            private void checkIfCleared() {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    if (!field.hasFocus() && field.getText().trim().isEmpty()) {
+                        field.setText(placeholder);
+                        field.setForeground(placeholderColor);
+                    } else if (field.hasFocus() && field.getText().equals(placeholder)) {
+                        field.setText("");
+                        field.setForeground(activeColor);
+                    }
+                });
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                // Ginagawang normal/black ang text color kapag may isinisingit na character
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    if (!field.getText().equals(placeholder)) {
+                        field.setForeground(activeColor);
+                    }
+                });
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                // Kapag na-delete lahat ng tinype at naging empty, ibabalik ang placeholder
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    if (field.getText().isEmpty()) {
+                        field.setText(placeholder);
+                        field.setForeground(placeholderColor);
+                        if (field.hasFocus()) {
+                            field.setCaretPosition(0);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                checkIfCleared();
+            }
+        });
+
+        // KeyListener: Sinisigurong hindi madudugtungan ng character ang placeholder text kapag nag-type
+        field.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                char c = evt.getKeyChar();
+                if (!Character.isISOControl(c) && field.getText().equals(placeholder)) {
+                    javax.swing.SwingUtilities.invokeLater(() -> {
+                        String current = field.getText();
+                        if (current.endsWith(placeholder)) {
+                            field.setText(current.substring(0, current.length() - placeholder.length()));
+                            field.setForeground(activeColor);
+                        }
+                    });
+                }
+            }
+        });
     }
 
     /////////////////

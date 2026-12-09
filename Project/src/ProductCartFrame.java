@@ -100,13 +100,13 @@ public class ProductCartFrame extends javax.swing.JFrame {
     }
 
     private void initializeProducts() {
-        products.add(new Product("ITM01", "Fresh Milk", 145.25));
-        products.add(new Product("ITM02", "Coffee", 37.00));
-        products.add(new Product("ITM03", "Sugar", 55.00));
-        products.add(new Product("ITM04", "Biscuits", 74.50));
-        products.add(new Product("ITM05", "Shampoo", 145.00));
-        products.add(new Product("ITM06", "Soap", 30.00));
-        products.add(new Product("ITM07", "Laundry Detergent", 210.35));
+        products.add(new Product("Fresh Milk", "ITM01" , 145.25));
+        products.add(new Product("Coffee", "ITM02", 37.00));
+        products.add(new Product("Sugar", "ITM03", 55.00));
+        products.add(new Product("Biscuits", "ITM04", 74.50));
+        products.add(new Product("Shampoo", "ITM05", 145.00));
+        products.add(new Product("Soap", "ITM06", 30.00));
+        products.add(new Product("Laundry Detergent", "ITM07", 210.35));
     }
 
     private void searchProduct() {
