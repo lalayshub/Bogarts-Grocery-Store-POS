@@ -255,8 +255,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
             final int rowIndex = i;
             restockButtons[i].addActionListener(e -> handleRestockClick(rowIndex));
         }
-
-        jTextField1.setText("");
+        setupSearchPlaceholder(jTextField1, SEARCH_PLACEHOLDER);
         jTextField1.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -282,7 +281,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     }
 
     private void refreshProductRows() {
-        int count = screenLogic.searchProducts(jTextField1.getText()).size();
+        int count = screenLogic.searchProducts(getActiveSearchKeyword()).size();
+
         for (int i = 0; i < productRowLabels.length; i++) {
             if (i < count) {
                 productRowLabels[i].setText(screenLogic.getProductRowText(i));
