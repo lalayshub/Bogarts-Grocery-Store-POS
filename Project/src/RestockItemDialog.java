@@ -25,6 +25,7 @@ public class RestockItemDialog extends javax.swing.JDialog {
     public RestockItemDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        setResizable(false);
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setupListeners();
         lockDialogSize();

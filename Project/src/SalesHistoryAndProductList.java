@@ -88,17 +88,20 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         try {
             if (fromDateChooser.getDate() != null) {
                 start = fromDateChooser.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-                //.atZone spllies the current time zone of the computer
             }
             if (toDateChooser.getDate() != null) {
                 end = toDateChooser.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
-            //check the trns date if it is w/in the seleceted date range
+            if (start != null && end == null) {
+                end = start;
+            }
+            if (end != null && start == null) {
+                start = end;
+            }
+
             for (SaleRecord sale : sales) {
-                //!isbefore para included the current dates and dates after it
-                //!isAfter includes the ending date itself
                 if ((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))) {
-                    addSalesPreview(sale);//if ga match
+                    addSalesPreview(sale);
                 }
             }
 
@@ -113,6 +116,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
     public SalesHistoryAndProductList() {
         initComponents();
+        setResizable(false);
         setTitle("Sales History and Product List");
         salesPreviewPanel.setLayout(new BoxLayout(salesPreviewPanel, BoxLayout.Y_AXIS));
         jPanel1.setFocusable(true);
@@ -122,6 +126,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         Clock.startClock(Time, Date);
         initScreenLogic();
         loadSales();//retrieve previous transaction
+        fromDateChooser.getJCalendar().setWeekOfYearVisible(false);
+        toDateChooser.getJCalendar().setWeekOfYearVisible(false);
 
     }
 
@@ -159,6 +165,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
             JTextArea area = new JTextArea(receiptText);
             area.setEditable(false);
+            area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
 
             JOptionPane.showMessageDialog(this, new JScrollPane(area), "Receipt", JOptionPane.PLAIN_MESSAGE);//display full receipt
 
@@ -457,6 +464,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
+        jLabel15 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
@@ -517,6 +525,9 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
             }
         });
 
+        jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Glossy DailyPick Grocery Badge (2).png"))); // NOI18N
+
         javax.swing.GroupLayout pnlColoredRecLayout = new javax.swing.GroupLayout(pnlColoredRec);
         pnlColoredRec.setLayout(pnlColoredRecLayout);
         pnlColoredRecLayout.setHorizontalGroup(
@@ -526,9 +537,11 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(62, 62, 62)
                 .addComponent(jLabel2)
-                .addGap(162, 162, 162)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel15)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblShop)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 202, Short.MAX_VALUE)
+                .addGap(160, 160, 160)
                 .addComponent(jLabel1)
                 .addGap(81, 81, 81))
         );
@@ -537,15 +550,19 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
             .addGroup(pnlColoredRecLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel2)
-                        .addComponent(lblShop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(pnlColoredRecLayout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addContainerGap(14, Short.MAX_VALUE))
+                        .addComponent(jLabel15, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(pnlColoredRecLayout.createSequentialGroup()
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                        .addGroup(pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel1)
+                            .addComponent(lblShop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(pnlColoredRecLayout.createSequentialGroup()
+                        .addGroup(pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -874,6 +891,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

@@ -39,6 +39,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
 
     public ProductCartFrame(boolean Admin, String logInId) {
         initComponents();
+        setResizable(false);
         setTitle("Cart");
         if (salesHistory == null) {
             salesHistory = new SalesHistoryAndProductList();
@@ -46,7 +47,6 @@ public class ProductCartFrame extends javax.swing.JFrame {
         this.logIn = logInId;//from registry
         this.admin = Admin;
         btnSales.setVisible(Admin);
-        btnProducts.setVisible(Admin);
         salesHistory.setLogIn(logInId);//for the back arrow of salesHistory 
 
         setLocationRelativeTo(null);
@@ -376,7 +376,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblProductTitle = new javax.swing.JLabel();
         lblStoreTitle = new javax.swing.JLabel();
         lblCartTitle = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
+        jLabel1 = new javax.swing.JLabel();
         txtSearch = new javax.swing.JTextField();
         productScroll = new javax.swing.JScrollPane();
         productPanel = new javax.swing.JPanel();
@@ -388,9 +388,9 @@ public class ProductCartFrame extends javax.swing.JFrame {
         totalLabel = new javax.swing.JLabel();
         btnSales = new javax.swing.JButton();
         btnCheckout = new javax.swing.JButton();
-        btnProducts = new javax.swing.JButton();
         Time = new javax.swing.JLabel();
         Date = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Bogart's Grocery Store");
@@ -413,7 +413,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblStoreTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblStoreTitle.setText("DailyPick Grocery Store");
         lblStoreTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        pnlHeader.add(lblStoreTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 10, 220, 40));
+        pnlHeader.add(lblStoreTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 10, 220, 40));
 
         lblCartTitle.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblCartTitle.setForeground(new java.awt.Color(255, 255, 255));
@@ -422,18 +422,9 @@ public class ProductCartFrame extends javax.swing.JFrame {
         lblCartTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         pnlHeader.add(lblCartTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 10, -1, 30));
 
-        jButton1.setBackground(new java.awt.Color(0, 47, 108));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("x");
-        jButton1.setBorder(null);
-        jButton1.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-        pnlHeader.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 40, 30));
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Glossy DailyPick Grocery Badge (2).png"))); // NOI18N
+        jLabel1.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        pnlHeader.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 3, 40, -1));
 
         txtSearch.setBackground(new java.awt.Color(204, 204, 204));
         txtSearch.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -443,11 +434,11 @@ public class ProductCartFrame extends javax.swing.JFrame {
         productPanel.setLayout(productPanelLayout);
         productPanelLayout.setHorizontalGroup(
             productPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 588, Short.MAX_VALUE)
         );
         productPanelLayout.setVerticalGroup(
             productPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 298, Short.MAX_VALUE)
         );
 
         productScroll.setViewportView(productPanel);
@@ -481,7 +472,7 @@ public class ProductCartFrame extends javax.swing.JFrame {
 
         btnSales.setBackground(new java.awt.Color(255, 213, 79));
         btnSales.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnSales.setText("Sales History");
+        btnSales.setText("Sales History and Products");
         btnSales.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 btnSalesMouseClicked(evt);
@@ -502,15 +493,6 @@ public class ProductCartFrame extends javax.swing.JFrame {
             }
         });
 
-        btnProducts.setBackground(new java.awt.Color(255, 213, 79));
-        btnProducts.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnProducts.setText("Products");
-        btnProducts.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnProductsMouseClicked(evt);
-            }
-        });
-
         Time.setBackground(new java.awt.Color(255, 255, 255));
         Time.setForeground(new java.awt.Color(95, 167, 208));
         Time.setText("jLabel6");
@@ -519,6 +501,18 @@ public class ProductCartFrame extends javax.swing.JFrame {
         Date.setForeground(new java.awt.Color(102, 102, 102));
         Date.setText("jLabel6");
 
+        jButton1.setBackground(new java.awt.Color(0, 47, 108));
+        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(255, 255, 255));
+        jButton1.setText("Log Out");
+        jButton1.setBorder(null);
+        jButton1.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -526,18 +520,19 @@ public class ProductCartFrame extends javax.swing.JFrame {
             .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 900, javax.swing.GroupLayout.PREFERRED_SIZE)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 590, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(productScroll, javax.swing.GroupLayout.PREFERRED_SIZE, 590, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(10, 10, 10)
+                        .addContainerGap()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(Date))
-                        .addGap(60, 60, 60)
-                        .addComponent(btnSales, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnProducts, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(20, 20, 20)
+                            .addComponent(Date)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(Time, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(110, 110, 110)
+                                .addComponent(btnSales))))
+                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 590, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(productScroll, javax.swing.GroupLayout.PREFERRED_SIZE, 590, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(pnlCart, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
@@ -553,25 +548,22 @@ public class ProductCartFrame extends javax.swing.JFrame {
                         .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(5, 5, 5)
                         .addComponent(productScroll, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(33, 33, 33)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(Date)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(Time))
                             .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(btnSales)
-                                    .addComponent(btnProducts, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(0, 0, Short.MAX_VALUE)))
-                        .addGap(0, 0, 0)
-                        .addComponent(Date))
+                                .addComponent(Time)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(btnSales))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(10, 10, 10)
                         .addComponent(pnlCart, javax.swing.GroupLayout.PREFERRED_SIZE, 370, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnCheckout, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addGap(10, 10, 10))
+                        .addGap(0, 12, Short.MAX_VALUE))))
         );
 
         pack();
@@ -588,14 +580,9 @@ public class ProductCartFrame extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnSalesMouseClicked
 
-    private void btnProductsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProductsMouseClicked
-        // TODO add your handling code here:
-        salesHistory.setVisible(true);
-        this.dispose();
-    }//GEN-LAST:event_btnProductsMouseClicked
-
     private void btnSalesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalesActionPerformed
         // TODO add your handling code here:
+        
     }//GEN-LAST:event_btnSalesActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
@@ -643,12 +630,12 @@ public class ProductCartFrame extends javax.swing.JFrame {
     private javax.swing.JLabel Date;
     private javax.swing.JLabel Time;
     private javax.swing.JButton btnCheckout;
-    private javax.swing.JButton btnProducts;
     private javax.swing.JButton btnSales;
     private javax.swing.JPanel cartPanel;
     private javax.swing.JScrollPane cartScroll;
     private javax.swing.JLabel discountLabel;
     private javax.swing.JButton jButton1;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel lblCartTitle;
     private javax.swing.JLabel lblProductTitle;
     private javax.swing.JLabel lblStoreTitle;

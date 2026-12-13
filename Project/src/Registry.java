@@ -14,10 +14,12 @@ public class Registry extends javax.swing.JFrame {
 
     public Registry() {
         initComponents();
+        setResizable(false);
         setTitle("Login");
         ImageIcon logo = new ImageIcon("C:/Users/Client/Downloads/Glossy DailyPick Grocery Badge.png");
         setIconImage(logo.getImage());
         lblError.setVisible(false);//hides error message at startup
+        ((javax.swing.GroupLayout)pnlBorder.getLayout()).setHonorsVisibility(lblError, false);
         setLocationRelativeTo(null);//places the window in the center
         pack();//adjusts the window based on the size of my frame
 
@@ -49,7 +51,7 @@ public class Registry extends javax.swing.JFrame {
         FileHandler file = new FileHandler();
 
         if (file.newDay()) {
-            String input = JOptionPane.showInputDialog(this, "Enter Initial Cash Fund:", "Cash Fund", JOptionPane.PLAIN_MESSAGE);
+            String input = JOptionPane.showInputDialog(this, "Enter Initial Cash Fund (Php):", "Cash Fund", JOptionPane.PLAIN_MESSAGE);
 
             if (input == null || input.trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Initial cash fund is required!");
@@ -99,8 +101,7 @@ public class Registry extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         pnlBorder.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 4, true));
-        pnlBorder.setMaximumSize(new java.awt.Dimension(898, 552));
-        pnlBorder.setMinimumSize(new java.awt.Dimension(898, 552));
+        pnlBorder.setMinimumSize(new java.awt.Dimension(0, 0));
 
         pnlColoredRec.setBackground(new java.awt.Color(0, 47, 108));
 
@@ -140,6 +141,11 @@ public class Registry extends javax.swing.JFrame {
 
         txtFieldPass.setBackground(new java.awt.Color(217, 217, 217));
         txtFieldPass.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtFieldPass.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtFieldPassActionPerformed(evt);
+            }
+        });
         txtFieldPass.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 txtFieldPassKeyTyped(evt);
@@ -148,7 +154,7 @@ public class Registry extends javax.swing.JFrame {
 
         lblError.setFont(new java.awt.Font("Segoe UI", 2, 10)); // NOI18N
         lblError.setForeground(new java.awt.Color(255, 51, 51));
-        lblError.setText("*Incorrect password or username.");
+        lblError.setText("*Incorrect password or id.");
 
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Glossy DailyPick Grocery Badge (1).png"))); // NOI18N
@@ -187,20 +193,20 @@ public class Registry extends javax.swing.JFrame {
             .addGroup(pnlBorderLayout.createSequentialGroup()
                 .addComponent(pnlColoredRec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 253, Short.MAX_VALUE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 235, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtFieldCashier, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblLogin))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(19, 19, 19)
                 .addGroup(pnlBorderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblPass))
+                    .addComponent(lblPass)
+                    .addComponent(txtFieldPass, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblError)
-                .addGap(28, 28, 28)
+                .addComponent(lblError, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnLogIn)
-                .addGap(56, 56, 56))
+                .addGap(62, 62, 62))
         );
 
         txtFieldCashier.getAccessibleContext().setAccessibleName("");
@@ -211,13 +217,13 @@ public class Registry extends javax.swing.JFrame {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -238,15 +244,11 @@ public class Registry extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         pack();
@@ -287,6 +289,10 @@ public class Registry extends javax.swing.JFrame {
     private void txtFieldPassKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtFieldPassKeyTyped
         lblError.setVisible(false);
     }//GEN-LAST:event_txtFieldPassKeyTyped
+
+    private void txtFieldPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFieldPassActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtFieldPassActionPerformed
 
     /**
      * @param args the command line arguments
