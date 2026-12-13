@@ -12,6 +12,7 @@ public class FileHandler {
     public void initialAmount(double amount) {
         //saves the amount along with the local date
         try {
+            new File("data").mkdirs();
             FileWriter writer = new FileWriter("data/initial amount.txt");
             writer.write(LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) + "\n");
             writer.write(String.valueOf(amount));
@@ -31,13 +32,13 @@ public class FileHandler {
                 return 0.0;
             }
             Scanner sc = new Scanner(file);
-            if(!sc.hasNextLine()){
+            if (!sc.hasNextLine()) {
                 sc.close();
                 return 0.0;
             }
             sc.nextLine();//skip the date
-            
-            if(!sc.hasNextDouble()){
+
+            if (!sc.hasNextDouble()) {
                 sc.close();
                 return 0.0;
             }
@@ -69,7 +70,7 @@ public class FileHandler {
                 return true;
             }
             String savedDate = sc.nextLine();
-            
+
             if (!sc.hasNextDouble()) {
                 sc.close();
                 return true;
@@ -89,6 +90,7 @@ public class FileHandler {
 
     public void createCredentials() {
         try {
+            new File("data").mkdirs();
             FileWriter writer = new FileWriter("data/log in credentials.txt");
             writer.write("Cashier, 12765349\n");
             writer.write("Admin, 14367890");
@@ -102,6 +104,10 @@ public class FileHandler {
         //checks if the credentials matches
         try {
             File file = new File("data/log in credentials.txt");
+            if (!file.exists()) {
+                createCredentials();
+            }
+
             Scanner sc = new Scanner(file);
 
             while (sc.hasNextLine()) {
