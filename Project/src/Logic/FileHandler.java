@@ -10,6 +10,7 @@ import java.util.Scanner;
 public class FileHandler {
 
     public void initialAmount(double amount) {
+        //saves the amount along with the local date
         try {
             FileWriter writer = new FileWriter("data/initial amount.txt");
             writer.write(LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) + "\n");
@@ -22,6 +23,7 @@ public class FileHandler {
     }
 
     public double loadInitialAmount() {
+        //read current balance
         try {
             File file = new File("data/initial amount.txt");
 
@@ -33,13 +35,13 @@ public class FileHandler {
                 sc.close();
                 return 0.0;
             }
-            sc.nextLine();
+            sc.nextLine();//skip the date
             
             if(!sc.hasNextDouble()){
                 sc.close();
                 return 0.0;
             }
-            double amount = sc.nextDouble();
+            double amount = sc.nextDouble();//display the amount
             sc.close();
             return amount;
         } catch (IOException e) {
@@ -54,6 +56,7 @@ public class FileHandler {
     }
 
     public boolean newDay() {
+        //if the date saved isn't today's date or if missing or empty do file
         try {
             File file = new File("data/initial amount.txt");
 
@@ -96,6 +99,7 @@ public class FileHandler {
     }
 
     public boolean checkCredentials(String logIn, String password) {
+        //checks if the credentials matches
         try {
             File file = new File("data/log in credentials.txt");
             Scanner sc = new Scanner(file);

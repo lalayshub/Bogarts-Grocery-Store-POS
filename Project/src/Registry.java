@@ -45,7 +45,7 @@ public class Registry extends javax.swing.JFrame {
     }
 
     private boolean enterInitialAmount() {
-
+        //check first if new day or same day before asking for a new cash fund or just showing the current cash fund
         FileHandler file = new FileHandler();
 
         if (file.newDay()) {
@@ -73,7 +73,7 @@ public class Registry extends javax.swing.JFrame {
                 return false;
             }
         } else {
-
+            //if same day login and initialamount is already entered prior to the next program run
             double amount = file.loadInitialAmount();
             JOptionPane.showMessageDialog(this, "Current Cash Balance: Php " + String.format("%.2f", amount));
             return true;
@@ -211,13 +211,13 @@ public class Registry extends javax.swing.JFrame {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(pnlBorder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(pnlBorder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlBorder, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -264,7 +264,6 @@ public class Registry extends javax.swing.JFrame {
             if (idBox.equals("Cashier")) {
                 welcomeDialog();
                 if (enterInitialAmount()) {
-
                     ProductCartFrame cart = new ProductCartFrame(false, idBox);//naka-boolean para if !isAdmin hay di mag-gana kat mga buttons nga para sa admin lang
                     cart.setVisible(true);
                     this.dispose();

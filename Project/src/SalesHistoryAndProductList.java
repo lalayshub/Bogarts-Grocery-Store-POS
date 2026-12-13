@@ -41,11 +41,12 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     ArrayList<JLabel> salesPreviewLabel = new ArrayList<>();//para sa successful transaction, automatic na ga-add sa salesHistory
     ArrayList<SaleRecord> sales = new ArrayList<>();// daya do ga buyot it transaction records
 
-    public void setLogIn(String logInId) {
+    public void setLogIn(String logInId) {//access the logIn Id from productcartFrmae
         this.logInId = logInId;
     }
 
     private void loadSales() {
+        //retrieve previous trans from the file
         try {
             File file = new File("data/sales_history.txt");
 
@@ -55,16 +56,16 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
             while (sc.hasNextLine()) {
                 String line = sc.nextLine();
-                String[] data = line.split("\\s*\\|\\s*");
+                String[] data = line.split("\\s*\\|\\s*");//0/more whitespaces characters, pipe character(separate data using pipe and removes spaces aroundit) 
 
                 if (data.length < 4 || data[0].isEmpty()) {
                     continue;
                 }
 
-                SaleRecord record = new SaleRecord(data[0], data[2], LocalDate.parse(data[1], dateFormat), Double.parseDouble(data[3]), "");
+                SaleRecord record = new SaleRecord(data[0], data[2], LocalDate.parse(data[1], dateFormat), Double.parseDouble(data[3]), "");//each line from the txt file hay magiging object
 
                 sales.add(record);//add sa arraylist
-                addSalesPreview(record);//display
+                addSalesPreview(record);//display sa row
             }
 
             sc.close();
@@ -78,8 +79,8 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     }
 
     private void filterSalesPreview() {
-
-        salesPreviewPanel.removeAll();
+        //based on selected startdate, enddate
+        salesPreviewPanel.removeAll();//remove the rows
         salesPreviewLabel.clear();
 
         LocalDate start = null;
@@ -87,18 +88,22 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         try {
             if (fromDateChooser.getDate() != null) {
                 start = fromDateChooser.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                //.atZone spllies the current time zone of the computer
             }
             if (toDateChooser.getDate() != null) {
                 end = toDateChooser.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             }
+            //check the trns date if it is w/in the seleceted date range
             for (SaleRecord sale : sales) {
+                //!isbefore para included the current dates and dates after it
+                //!isAfter includes the ending date itself
                 if ((start == null || !sale.date.isBefore(start)) && (end == null || !sale.date.isAfter(end))) {
-                    addSalesPreview(sale);
+                    addSalesPreview(sale);//if ga match
                 }
             }
 
-            salesPreviewPanel.revalidate();
-            salesPreviewPanel.repaint();
+            salesPreviewPanel.revalidate();//updates after removing
+            salesPreviewPanel.repaint();//refresh
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Invalid date format.");
@@ -116,8 +121,6 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
         Clock.startClock(Time, Date);
         initScreenLogic();
-        fromDateChooser.setDateFormatString("MM/dd/yyyy");
-        toDateChooser.setDateFormatString("MM/dd/yyyy");
         loadSales();//retrieve previous transaction
 
     }
@@ -141,6 +144,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
     }
 
     private void viewReceipt(SaleRecord sale) {
+        //retrieve the saved file of the selected trans ag display it messageDialog using jtextarea
         try {
             File file = new File("data/" + sale.transactionNo + ".txt");
             Scanner scanner = new Scanner(file);
@@ -148,7 +152,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
             String receiptText = "";
 
             while (scanner.hasNextLine()) {
-                receiptText += scanner.nextLine() + "\n";
+                receiptText += scanner.nextLine() + "\n";//line break
             }
 
             scanner.close();
@@ -518,13 +522,13 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
         pnlColoredRecLayout.setHorizontalGroup(
             pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlColoredRecLayout.createSequentialGroup()
-                .addGap(15, 15, 15)
+                .addGap(16, 16, 16)
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(63, 63, 63)
+                .addGap(62, 62, 62)
                 .addComponent(jLabel2)
                 .addGap(162, 162, 162)
                 .addComponent(lblShop)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 202, Short.MAX_VALUE)
                 .addComponent(jLabel1)
                 .addGap(81, 81, 81))
         );
@@ -537,10 +541,11 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                         .addComponent(jLabel2)
                         .addComponent(lblShop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(pnlColoredRecLayout.createSequentialGroup()
-                        .addGroup(pnlColoredRecLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel1)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addComponent(jLabel1)
+                        .addContainerGap(14, Short.MAX_VALUE))
+                    .addGroup(pnlColoredRecLayout.createSequentialGroup()
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -656,6 +661,10 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
 
         jScrollPane1.setViewportView(salesPreviewPanel);
 
+        fromDateChooser.setDateFormatString("MM/ dd/ yyyy");
+
+        toDateChooser.setDateFormatString("MM/ dd/ yyyy");
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -669,7 +678,7 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                             .addComponent(jScrollPane1)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(lblTotalSales, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addGap(208, 208, 208)))
+                                .addGap(213, 213, 213)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 41, Short.MAX_VALUE))
@@ -720,13 +729,12 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                 .addComponent(pnlColoredRec, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(fromDateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(toDateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(fromDateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel5)
                     .addComponent(jLabel4)
-                    .addComponent(jButton8))
+                    .addComponent(jButton8)
+                    .addComponent(toDateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(3, 3, 3)
@@ -765,17 +773,17 @@ public class SalesHistoryAndProductList extends javax.swing.JFrame {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jButton6, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addGap(0, 50, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(20, 20, 20)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(44, 44, 44))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                                .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)))
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 319, Short.MAX_VALUE)
+                                .addGap(20, 20, 20)
+                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(5, 5, 5)
+                                .addComponent(lblTotalSales, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(Time)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)

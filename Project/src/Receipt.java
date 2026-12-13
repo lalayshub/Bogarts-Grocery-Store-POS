@@ -5,7 +5,6 @@ import Logic.Clock;
 import Logic.FileHandler;
 import Product.ProductsCatalog;
 import java.awt.Color;
-import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 
 /*
@@ -89,16 +88,16 @@ public class Receipt extends javax.swing.JFrame {
 
     //main payment method
     private void confirmPayment() {
-
+        
         try {
             double amountReceived = Double.parseDouble(amountTextField.getText().trim());
-
+            //validates the amount
             if (amountReceived < receiptData.totalAmountDue) {
                 javax.swing.JOptionPane.showMessageDialog(this,
                         "Insufficient amount received.");
                 return;
             }
-
+            //transaction number
             receiptData.transNo = FileHandler.generateTransactionNumber();
             if (receiptData.transNo == null) {
                 javax.swing.JOptionPane.showMessageDialog(this, "Unable to generate transaction number.");
@@ -106,20 +105,20 @@ public class Receipt extends javax.swing.JFrame {
             }
 
             receiptData.rendered = amountReceived;
-            receiptData.change = amountReceived - receiptData.totalAmountDue;
+            receiptData.change = amountReceived - receiptData.totalAmountDue;//calculate change
 
             jLabel11.setText(String.format("%.2f", receiptData.change));
 
-            displayReceipt(receiptData);
+            displayReceipt(receiptData);//builds receipt text with everuthing
 
-            boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, receiptData.totalAmountDue, receipt.getText());
+            boolean saved = salesHistory.recordSuccessfulSale(receiptData.transNo, receiptData.cashierId, receiptData.date, receiptData.totalAmountDue, receipt.getText());//pass the sale in the salesHistory
 
             if (saved) {
                 FileHandler file = new FileHandler();
-                file.updateInitialAmount(receiptData.totalAmountDue);
+                file.updateInitialAmount(receiptData.totalAmountDue);//add the total sa updateInitialAmount(gadugang sa cash fund)
 
-                jButton1.setEnabled(false);
-                amountTextField.setEditable(false);
+                jButton1.setEnabled(false);//confirm btn disable para di mag-double do sale pag mag pindot uman
+                amountTextField.setEditable(false);//para di maka-type it panibagong bayad
                 return;
             }
             jButton1.setEnabled(false);
@@ -421,11 +420,11 @@ public class Receipt extends javax.swing.JFrame {
         // TODO add your handling code here:
         if (jButton1.isEnabled()) {
             ProductsCatalog catalog = ProductsCatalog.getInstance();
-            catalog.syncStockFromFile();
+            catalog.syncStockFromFile();//pag nag cancel it purchase,di magbawas sa stock
             for (CartItem item : receiptData.items) {
                 ProductsCatalog.Item p = catalog.findById(item.getProduct().getId());
                 if (p != null) {
-                    catalog.addStockAndSave(p, item.getQuantity());
+                    catalog.addStockAndSave(p, item.getQuantity());//ibalik kat mga product sa catalog ag save
                 }
             }
         }
